@@ -1,0 +1,4823 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>العوامل المؤثرة في سرعة التبخّر — محاكاة ثلاثية الأبعاد</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+      :root {
+        --paper: #e9eef1;
+        --card: #fbfcfd;
+        --grid: #d6dfe5;
+        --rule: #c3d0d8;
+        --ink: #16242d;
+        --ink-2: #4e626e;
+        --ink-3: #8a9ba6;
+        --btn: #1e3a47;
+        --btn-hi: #2c5165;
+        --ethanol: #2e8b9e;
+        --ether: #7e5fa4;
+        --cold: #4f86ae;
+        --hot: #b4472b;
+        --ok: #2f6b4f;
+        --grad-primary: linear-gradient(135deg, #2e8b9e 0%, #4b6cb7 52%, #7e5fa4 100%);
+        --grad-header: linear-gradient(135deg, #132c38 0%, #244e63 50%, #4d3b6e 100%);
+        --grad-close: linear-gradient(135deg, #2e8b9e 0%, #7e5fa4 100%);
+        --grad-close-hover: linear-gradient(135deg, #e05a47 0%, #b43b5a 100%);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100vh;
+        background: #16222b;
+        color: #dce7ec;
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .num {
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0 0 48px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── Masthead (Full-Width Top Bar) ── */
+      .masthead {
+        margin: 0;
+        padding: 10px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        align-items: center;
+        justify-content: space-between;
+        background: #101a21;
+        border-bottom: 1px solid #26384a;
+      }
+      .mtitle {
+        min-width: 0;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #8fa6b3;
+        margin: 0;
+      }
+      .masthead h1 {
+        font-size: clamp(18px, 2.5vw, 24px);
+        font-weight: 700;
+        margin: 1px 0 2px;
+        line-height: 1.25;
+        color: #fff;
+      }
+      .masthead .dek {
+        font-size: 12.5px;
+        line-height: 1.45;
+        max-width: 62ch;
+        margin: 0;
+        color: #b7cad3;
+      }
+      .top-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .top-grad-btn {
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--grad-primary);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 8px;
+        padding: 8px 15px;
+        min-height: 38px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 4px 14px rgba(46, 139, 158, 0.28);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        white-space: nowrap;
+      }
+      .top-grad-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+        box-shadow: 0 6px 18px rgba(126, 95, 164, 0.38);
+      }
+      .top-grad-btn:active {
+        transform: translateY(0);
+      }
+      .top-fs-btn {
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: #dce7ec;
+        background: #1c2d38;
+        border: 1px solid #354c5c;
+        border-radius: 8px;
+        padding: 8px 12px;
+        min-height: 38px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.16s;
+        white-space: nowrap;
+      }
+      .top-fs-btn:hover {
+        background: #273d4b;
+        border-color: #56768a;
+        color: #fff;
+      }
+      .modebox {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        align-items: flex-start;
+        max-width: 340px;
+      }
+      .modelabel {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: #9db6c2;
+        font-weight: 600;
+      }
+      .modes {
+        display: inline-flex;
+        background: #1e2f3a;
+        border: 1px solid #34495a;
+        border-radius: 6px;
+        padding: 2px;
+      }
+      .mode {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: #c4d5dd;
+        background: transparent;
+        border: 0;
+        border-radius: 4px;
+        padding: 5px 11px;
+        cursor: pointer;
+        transition: 0.16s;
+      }
+      .mode:hover {
+        background: #2a3f4d;
+      }
+      .mode[aria-pressed="true"] {
+        background: #f0c34a;
+        color: #16222b;
+      }
+      .modehint {
+        margin: 0;
+        font-size: 11.5px;
+        color: #b7cad3;
+        line-height: 1.4;
+      }
+      body:not(.free) .only-f,
+      body.free .only-g {
+        display: none;
+      }
+
+      /* ── Prompt Bar ── */
+      .prompt {
+        background: #2b4a5e;
+        color: #eaf1f4;
+        padding: 10px 24px;
+        display: flex;
+        gap: 10px 14px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #1d3544;
+      }
+      .pwrap {
+        flex: 1 1 260px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .plabel {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #c4d5dd;
+      }
+      .prompt .pwrap p {
+        margin: 0;
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .prompt-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .readout {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 19px;
+        font-weight: 700;
+        direction: ltr;
+        color: #fff;
+        white-space: nowrap;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 4px 10px;
+        border-radius: 5px;
+      }
+      .readout small {
+        font-size: 12px;
+        color: #c4d5dd;
+      }
+      .readout[data-ok="1"] {
+        color: #8fe3b0;
+        border-color: #6fcf97;
+      }
+      .readout[data-over="1"] {
+        color: #f0a48c;
+        border-color: #f0a48c;
+      }
+      .btn {
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        padding: 7px 14px;
+        min-height: 36px;
+        background: #fff;
+        color: var(--btn);
+        transition: 0.16s;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: #dce7ec;
+      }
+      .btn.ghost {
+        background: transparent;
+        border-color: #7ea0b3;
+        color: #fff;
+      }
+      .btn.ghost:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .btn.dark {
+        background: #2c5165;
+        border-color: #4a6f85;
+        color: #fff;
+      }
+      .btn.dark:hover {
+        background: #38657d;
+      }
+      .stats {
+        display: flex;
+        gap: 8px;
+        margin-inline-start: auto;
+        direction: ltr;
+        flex-wrap: wrap;
+      }
+      .stat {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        background: rgba(16, 26, 33, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 5px;
+        padding: 4px 10px;
+        direction: rtl;
+        color: #b7cad3;
+      }
+      .stat span {
+        font-size: 11.5px;
+        color: #c4d5dd;
+      }
+      .stat b {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .stat small {
+        font-size: 11.5px;
+        color: #c4d5dd;
+      }
+      .stat.hot b {
+        color: #f0a48c;
+      }
+      .stat.cold b {
+        color: #9cc4e4;
+      }
+
+      /* ── Full-Screen 3D Viewport Container ── */
+      .benchbox {
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 134px);
+        min-height: 540px;
+        background: #141f27;
+        overflow: hidden;
+        touch-action: none;
+        overscroll-behavior: contain;
+        user-select: none;
+      }
+      #canvas3d {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        touch-action: none;
+      }
+      .cam-controls {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        right: 16px;
+        display: flex;
+        gap: 8px;
+        z-index: 10;
+        flex-wrap: wrap;
+        pointer-events: none;
+      }
+      .cam-btn {
+        pointer-events: auto;
+        background: rgba(16, 26, 33, 0.86);
+        backdrop-filter: blur(5px);
+        border: 1px solid #3a5262;
+        color: #dce7ec;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 13px;
+        min-height: 36px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .cam-btn:hover,
+      .cam-btn.active {
+        background: #f0c34a;
+        color: #16222b;
+        border-color: #f0c34a;
+      }
+      .hud-controls {
+        position: absolute;
+        bottom: 14px;
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        pointer-events: none;
+        z-index: 10;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .hud-card {
+        pointer-events: auto;
+        background: rgba(16, 26, 33, 0.88);
+        backdrop-filter: blur(6px);
+        border: 1px solid #34495a;
+        border-radius: 7px;
+        padding: 7px 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+      .hud-card label {
+        font-weight: 600;
+        color: #c4d5dd;
+      }
+      .hud-btn {
+        background: #263b47;
+        border: 1px solid #486475;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 34px;
+        min-height: 32px;
+        padding: 4px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .hud-btn:hover {
+        background: #365263;
+      }
+      #tooltip3d {
+        position: absolute;
+        pointer-events: none;
+        background: rgba(16, 26, 33, 0.94);
+        color: #fff;
+        border: 1px solid #f0c34a;
+        padding: 5px 11px;
+        border-radius: 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+        z-index: 20;
+        transform: translate(-50%, -135%);
+        white-space: nowrap;
+        display: none;
+      }
+
+      /* ── Steps Rail ── */
+      .rail {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: #1f303b;
+        border-top: 1px solid #2f4553;
+        border-bottom: 1px solid #2f4553;
+      }
+      .step {
+        padding: 12px 18px;
+        border-inline-start: 1px solid #2f4553;
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        gap: 10px;
+        align-items: start;
+      }
+      .step:first-of-type {
+        border-inline-start: 0;
+      }
+      .step .no {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        font-weight: 600;
+        background: #16222b;
+        border: 1px solid #4a6475;
+        color: #9db6c2;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+      }
+      .step .txt {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #9db6c2;
+      }
+      .step .txt strong {
+        font-weight: 600;
+        font-size: 14px;
+        color: #dce7ec;
+      }
+      .step[data-on="1"] .no {
+        background: #f0c34a;
+        border-color: #f0c34a;
+        color: #16222b;
+      }
+      .step[data-on="1"] .txt strong {
+        color: #fff;
+      }
+      .step[data-on="1"] .txt span {
+        color: #e3edf2;
+      }
+      .step[data-done="1"] .no {
+        background: #16222b;
+        border-color: #6fcf97;
+        color: #6fcf97;
+      }
+      .free .rail .step {
+        display: none;
+      }
+      .free .rail {
+        grid-template-columns: 1fr;
+      }
+      .railfoot {
+        grid-column: 1/-1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        align-items: center;
+        border-top: 1px solid #2f4553;
+        padding: 10px 24px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 12.5px;
+        color: #b7cad3;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        display: inline-block;
+        margin-left: 5px;
+      }
+      .hint {
+        margin: 0;
+        flex: 1;
+        min-width: 240px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #b7cad3;
+      }
+
+      /* ── Side-by-Side Data & Chart Section ── */
+      .data,
+      footer.foot {
+        width: 100%;
+        max-width: 100%;
+        margin: 22px 0 0;
+        padding: 0 24px;
+      }
+      .tickrule {
+        height: 10px;
+        margin: 0 0 14px;
+        position: relative;
+        border-top: 1px solid #3a5262;
+      }
+      .data-grid {
+        display: grid;
+        grid-template-columns: 1.32fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .data-panel {
+        background: #1b2a34;
+        border: 1px solid #2e4352;
+        border-radius: 8px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .data-panel h2 {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #eef5f8;
+        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .data-panel h2::before {
+        content: "";
+        width: 4px;
+        height: 16px;
+        border-radius: 2px;
+        background: var(--grad-primary);
+      }
+      .tcap {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: #b7cad3;
+        line-height: 1.55;
+      }
+      .tablewrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--card);
+        flex: 1;
+      }
+      table {
+        width: 100%;
+        min-width: 500px;
+        border-collapse: collapse;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13.5px;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: start;
+        border-bottom: 1px solid var(--grid);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      thead th {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-2);
+        background: #eff3f5;
+        border-bottom: 1px solid var(--rule);
+      }
+      td.n {
+        font-family: "IBM Plex Mono", monospace;
+      }
+      td .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+      td .chip i {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+      }
+      .pending {
+        color: var(--ink-3);
+      }
+      .tm {
+        color: var(--ink-3);
+        font-size: 12px;
+        margin-inline-start: 4px;
+      }
+
+      .chart {
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 16px 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .chart .row {
+        display: grid;
+        grid-template-columns: 155px 1fr 52px;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .chart .row:last-of-type {
+        margin-bottom: 0;
+      }
+      .chart .lab {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+      .chart .track {
+        height: 20px;
+        background: #eaf0f3;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .chart .bar {
+        height: 100%;
+        width: 0;
+        border-radius: 4px;
+        transition: width 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
+      }
+      .chart .v {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        font-weight: 600;
+        direction: ltr;
+        text-align: end;
+      }
+      .chart .axis {
+        font-size: 12px;
+        color: var(--ink-2);
+        margin: 14px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--grid);
+      }
+
+      footer.foot {
+        font-size: 12.5px;
+        color: #8fa6b3;
+        line-height: 1.7;
+      }
+
+      /* ── Custom Gradient Popups (Materials & Tools + Experiment Summary) ── */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 15, 22, 0.76);
+        backdrop-filter: blur(5px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+      }
+      .scrim[data-open="1"] {
+        display: flex;
+      }
+      .grad-modal {
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 12px;
+        max-width: 680px;
+        width: 100%;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .grad-modal.wide {
+        max-width: 780px;
+      }
+      @keyframes modalPopIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95) translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      .grad-modal-head {
+        background: var(--grad-header);
+        color: #fff;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .grad-modal-head .head-txt h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .grad-modal-head .head-txt p {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: #c8dce6;
+      }
+      .modal-close-x {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background: var(--grad-close);
+        color: #fff;
+        font-family: "IBM Plex Mono", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.16s ease;
+      }
+      .modal-close-x:hover {
+        background: var(--grad-close-hover);
+        transform: scale(1.08) rotate(90deg);
+        box-shadow: 0 6px 16px rgba(224, 90, 71, 0.45);
+      }
+      .grad-modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        background: #f4f7f9;
+      }
+      .grad-modal-foot {
+        padding: 12px 20px;
+        background: #eaf0f4;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      /* Materials & Tools Grid Inside Popup */
+      .kitlist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+      }
+      .kitlist li {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(22, 36, 45, 0.04);
+      }
+      .kitlist li::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--grad-primary);
+        flex-shrink: 0;
+      }
+
+      /* Summary Findings Inside Popup */
+      .finding {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 15px 16px;
+        margin-bottom: 12px;
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 12px;
+        box-shadow: 0 2px 8px rgba(22, 36, 45, 0.05);
+      }
+      .finding:last-child {
+        margin-bottom: 0;
+      }
+      .fno {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--grad-primary);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+      .finding h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .finding p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--ink-2);
+        line-height: 1.75;
+      }
+      .finding p + p {
+        margin-top: 8px;
+      }
+      .bp {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--grid);
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+      .bp b {
+        color: var(--ink);
+      }
+
+      /* ── Pinned Summary Button on Screen ── */
+      .pinned-summary-btn {
+        position: fixed;
+        bottom: 22px;
+        left: 22px;
+        z-index: 48;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--grad-primary);
+        border: 1.5px solid rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+        padding: 11px 20px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 10px 28px rgba(14, 24, 32, 0.65), 0 0 0 3px rgba(46, 139, 158, 0.25);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        animation: pinnedSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .pinned-summary-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+        filter: brightness(1.08);
+        box-shadow: 0 14px 32px rgba(14, 24, 32, 0.75), 0 0 0 4px rgba(126, 95, 164, 0.35);
+      }
+      @keyframes pinnedSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── Reader Modal ── */
+      .reader {
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 10px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 200px;
+        gap: 20px;
+        align-items: center;
+        box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.8);
+      }
+      .reader h3 {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: var(--ink-3);
+        margin: 0 0 8px;
+      }
+      .reader .val {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 42px;
+        font-weight: 600;
+        direction: ltr;
+        line-height: 1.1;
+        margin: 0 0 6px;
+      }
+      .reader .sub {
+        margin: 0 0 14px;
+        font-size: 13.5px;
+        color: var(--ink-2);
+      }
+      .reader .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 3px;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+      .reader svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* ── Mobile & Tablet Responsive ── */
+      @media (max-width: 960px) {
+        .data-grid {
+          grid-template-columns: 1fr;
+        }
+        .rail {
+          grid-template-columns: 1fr 1fr;
+        }
+        .step:nth-child(3) {
+          border-inline-start: 0;
+        }
+        .step:nth-child(3),
+        .step:nth-child(4) {
+          border-top: 1px solid #2f4553;
+        }
+        .benchbox {
+          height: 62vh;
+          min-height: 440px;
+        }
+      }
+      @media (max-width: 640px) {
+        .wrap {
+          padding-bottom: 72px;
+        }
+        .masthead {
+          padding: 10px 14px;
+          gap: 10px;
+        }
+        .masthead .dek {
+          font-size: 12px;
+        }
+        .top-toolbar {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .top-actions {
+          width: 100%;
+        }
+        .top-grad-btn,
+        .top-fs-btn {
+          flex: 1;
+          justify-content: center;
+        }
+        .modebox {
+          width: 100%;
+          max-width: none;
+        }
+        .modes {
+          width: 100%;
+        }
+        .mode {
+          flex: 1;
+          text-align: center;
+          padding: 7px 8px;
+          font-size: 12.5px;
+        }
+        .prompt {
+          padding: 10px 14px;
+          gap: 8px;
+        }
+        .prompt .pwrap {
+          flex-basis: 100%;
+        }
+        .prompt .pwrap p {
+          font-size: 13.5px;
+        }
+        .prompt-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .btn {
+          padding: 8px 12px;
+          font-size: 13px;
+          min-height: 38px;
+        }
+        .readout {
+          font-size: 17px;
+          padding: 4px 9px;
+        }
+        .stats {
+          margin-inline-start: 0;
+          width: 100%;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .stat {
+          flex: 1;
+          justify-content: center;
+          padding: 4px 6px;
+        }
+        .stat b {
+          font-size: 14px;
+        }
+        .benchbox {
+          height: 56vh;
+          min-height: 360px;
+        }
+        .cam-controls {
+          top: 8px;
+          left: 8px;
+          right: 8px;
+          gap: 4px;
+        }
+        .cam-btn {
+          flex: 1;
+          text-align: center;
+          padding: 6px 6px;
+          font-size: 11.5px;
+          min-height: 34px;
+        }
+        .hud-controls {
+          bottom: 8px;
+          left: 8px;
+          right: 8px;
+          gap: 6px;
+        }
+        .hud-card {
+          flex: 1;
+          justify-content: space-between;
+          padding: 6px 8px;
+          font-size: 11.5px;
+          gap: 4px;
+        }
+        .hud-btn {
+          padding: 4px 8px;
+          font-size: 13px;
+          min-width: 30px;
+          min-height: 30px;
+        }
+        .rail {
+          grid-template-columns: 1fr;
+        }
+        .step {
+          border-inline-start: 0 !important;
+          border-top: 1px solid #2f4553;
+          padding: 10px 14px;
+        }
+        .step:first-of-type {
+          border-top: 0;
+        }
+        .railfoot {
+          padding: 10px 14px;
+        }
+        .railfoot .btn {
+          width: 100%;
+        }
+        .data,
+        footer.foot {
+          padding: 0 12px;
+          margin-top: 16px;
+        }
+        .data-panel {
+          padding: 12px;
+        }
+        th,
+        td {
+          padding: 8px 10px;
+          font-size: 12.5px;
+        }
+        th:first-child,
+        td:first-child {
+          position: sticky;
+          inset-inline-start: 0;
+          background: inherit;
+          z-index: 1;
+        }
+        tbody tr {
+          background: var(--card);
+        }
+        .reader {
+          grid-template-columns: 1fr;
+          padding: 16px;
+          gap: 12px;
+        }
+        .reader .glasscol {
+          order: -1;
+        }
+        .reader svg {
+          max-height: 175px;
+        }
+        .reader .val {
+          font-size: 34px;
+        }
+        .reader .btn {
+          width: 100%;
+        }
+        .chart {
+          padding: 12px;
+        }
+        .chart .row {
+          grid-template-columns: 105px 1fr 44px;
+          gap: 8px;
+        }
+        .chart .lab {
+          font-size: 12px;
+        }
+        .finding {
+          grid-template-columns: 1fr;
+          padding: 13px;
+        }
+        .fno {
+          display: none;
+        }
+        .pinned-summary-btn {
+          bottom: 14px;
+          left: 14px;
+          padding: 10px 16px;
+          font-size: 13px;
+        }
+      }
+      @media (max-height: 500px) and (orientation: landscape) {
+        .benchbox {
+          height: 82vh;
+          min-height: 270px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <div class="mtitle">
+          <p class="eyebrow">تجربة عملية · محاكاة ثلاثية الأبعاد (3D)</p>
+          <h1>العوامل المؤثرة في سرعة التبخّر</h1>
+          <p class="dek">
+            أقارن كمية ما يتبخّر من الإيثانول ومن ثنائي إيثيل الإيثر عند درجتَي
+            حرارة مختلفتين في مختبر ثلاثي الأبعاد.
+          </p>
+        </div>
+
+        <div class="top-toolbar">
+          <div class="top-actions">
+            <button type="button" class="top-grad-btn" id="openKitBtn">
+              <span aria-hidden="true">🧪</span>
+              <span>المواد والأدوات</span>
+            </button>
+            <button type="button" class="top-fs-btn" id="fullscreenBtn" title="تكبير ملء الشاشة">
+              <span aria-hidden="true">⛶</span>
+              <span id="fsLabel">ملء الشاشة</span>
+            </button>
+          </div>
+
+          <div class="modebox">
+            <span class="modelabel" id="modelabel">طريقة العمل</span>
+            <div class="modes" role="group" aria-labelledby="modelabel">
+              <button type="button" class="mode" id="mG" aria-pressed="true">
+                موجَّه بالخطوات
+              </button>
+              <button type="button" class="mode" id="mF" aria-pressed="false">
+                حرّ بلا توجيه
+              </button>
+            </div>
+            <p class="modehint">
+              <span class="only-g"
+                >تظهر الخطوات والتلميحات، ويُضيء المختبر الأداة التالية.</span
+              ><span class="only-f"
+                >لا خطوات ولا تلميحات: أختار الأدوات والترتيب والحرارة والزمن
+                بنفسي.</span
+              >
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div class="prompt">
+        <div class="pwrap">
+          <span class="plabel" id="plabel">التحضير</span>
+          <p id="ptext">أُحضِّر المواد والأدوات على الطاولة، ثمّ أبدأ.</p>
+        </div>
+        <div class="prompt-actions">
+          <div class="readout" id="readout" hidden></div>
+          <button class="btn" id="pbtn">أبدأ التجربة</button>
+          <button class="btn ghost" id="alt" hidden></button>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span>الزمن</span><b class="num" id="clock">0:00</b>
+          </div>
+          <div class="stat hot">
+            <span>الساخن</span><b class="num" id="chipHot">40</b
+            ><small class="num">°C</small>
+          </div>
+          <div class="stat cold">
+            <span>البارد</span><b class="num" id="chipCold">15</b
+            ><small class="num">°C</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="benchbox" id="benchbox">
+        <canvas id="canvas3d"></canvas>
+        <div id="tooltip3d"></div>
+
+        <div class="cam-controls">
+          <button type="button" class="cam-btn active" data-cam="default">
+            منظور شامل
+          </button>
+          <button type="button" class="cam-btn" data-cam="baths">
+            الحمّامات المائية
+          </button>
+          <button type="button" class="cam-btn" data-cam="rack">
+            الأنابيب والمخبار
+          </button>
+        </div>
+
+        <div class="hud-controls">
+          <div class="hud-card">
+            <label>السخّان:</label>
+            <button type="button" class="hud-btn" id="hotMinus">−</button>
+            <span class="num" id="hudHotVal" style="color: #f0a48c; font-weight: 700">40°C</span>
+            <button type="button" class="hud-btn" id="hotPlus">+</button>
+          </div>
+          <div class="hud-card">
+            <label>الثلج:</label>
+            <button type="button" class="hud-btn" id="iceMinus">−</button>
+            <span class="num" id="hudIceVal" style="color: #9cc4e4; font-weight: 700">×3</span>
+            <button type="button" class="hud-btn" id="icePlus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="rail">
+        <div class="step" id="s1">
+          <div class="no"><span>1</span></div>
+          <div class="txt">
+            <strong>أُحضِّر العيّنات</strong
+            ><span
+              >أقيس <span class="num" dir="ltr">10 mL</span> من كل سائل وأضعها
+              في الأنابيب <span class="num" dir="ltr">1–4</span></span
+            >
+          </div>
+        </div>
+        <div class="step" id="s2">
+          <div class="no"><span>2</span></div>
+          <div class="txt">
+            <strong
+              >الحمّام البارد <span class="num" dir="ltr">15 °C</span></strong
+            ><span
+              >أضع الأنبوبين <span class="num" dir="ltr">1</span> و<span
+                class="num"
+                dir="ltr"
+                >3</span
+              >
+              في الماء مدة <span class="num" dir="ltr">5 min</span></span
+            >
+          </div>
+        </div>
+        <div class="step" id="s3">
+          <div class="no"><span>3</span></div>
+          <div class="txt">
+            <strong>أقيس المتبقّي</strong
+            ><span>أُخرج كل أنبوب، وأقيس السائل المتبقّي وأُسجِّله</span>
+          </div>
+        </div>
+        <div class="step" id="s4">
+          <div class="no"><span>4</span></div>
+          <div class="txt">
+            <strong
+              >الحمّام الساخن <span class="num" dir="ltr">40 °C</span></strong
+            ><span
+              >أُكرِّر الخطوتين بالأنبوبين
+              <span class="num" dir="ltr">2</span> و<span
+                class="num"
+                dir="ltr"
+                >4</span
+              ></span
+            >
+          </div>
+        </div>
+        <div class="railfoot">
+          <div class="legend">
+            <span><i style="background: #2e8b9e"></i>الإيثانول</span>
+            <span><i style="background: #7e5fa4"></i>ثنائي إيثيل الإيثر</span>
+          </div>
+          <p class="hint">
+            <strong>التحكم باللمس والفأرة:</strong> اسحب الزجاجة أو المخبار فوق
+            هدفها ليبدأ السكب مباشرة، واسحب الأنابيب إلى الكأس المائي المناسب أو
+            انقر للتنفيذ السريع.
+          </p>
+          <button class="btn dark" id="reset">إعادة التجربة</button>
+        </div>
+      </aside>
+
+      <!-- Side-by-Side Tables & Chart Section -->
+      <section class="data">
+        <div class="tickrule"></div>
+        <div class="data-grid">
+          <div class="data-panel">
+            <div>
+              <h2>جدول النتائج</h2>
+              <p class="tcap">
+                <span class="only-g"
+                  >أُسجِّل الحجم المتبقّي بعد
+                  <span class="num" dir="ltr">5 min</span> لكل أنبوب.</span
+                ><span class="only-f"
+                  >تُسجَّل هنا كل قراءة أقيسها. تدخل في الرسم والاستنتاج القياساتُ
+                  التي بدأت بنحو <span class="num" dir="ltr">10 mL</span> وبقيت
+                  <span class="num" dir="ltr">5 min</span> في الحمّام.</span
+                >
+              </p>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الأنبوب</th>
+                    <th>السائل</th>
+                    <th>درجة الحرارة</th>
+                    <th>الحجم الابتدائي</th>
+                    <th>الحجم المتبقّي</th>
+                    <th>الحجم المتبخّر</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="data-panel">
+            <div>
+              <h2>مقارنة الحجم المتبخّر</h2>
+              <p class="tcap">
+                الفرق بين كمية التبخّر للإيثانول وثنائي إيثيل الإيثر عند
+                <span class="num" dir="ltr">15 °C</span> و<span class="num" dir="ltr">40 °C</span>.
+              </p>
+            </div>
+            <div class="chart">
+              <div class="row">
+                <div class="lab">
+                  الإيثانول · <span class="num" dir="ltr">15 °C</span>
+                </div>
+                <div class="track">
+                  <div
+                    class="bar"
+                    id="bar1"
+                    style="background: #2e8b9e; opacity: 0.65"
+                  ></div>
+                </div>
+                <div class="v" id="v1">—</div>
+              </div>
+              <div class="row">
+                <div class="lab">
+                  الإيثانول · <span class="num" dir="ltr">40 °C</span>
+                </div>
+                <div class="track">
+                  <div class="bar" id="bar2" style="background: #2e8b9e"></div>
+                </div>
+                <div class="v" id="v2">—</div>
+              </div>
+              <div class="row">
+                <div class="lab">
+                  ثنائي إيثيل الإيثر · <span class="num" dir="ltr">15 °C</span>
+                </div>
+                <div class="track">
+                  <div
+                    class="bar"
+                    id="bar3"
+                    style="background: #7e5fa4; opacity: 0.65"
+                  ></div>
+                </div>
+                <div class="v" id="v3">—</div>
+              </div>
+              <div class="row">
+                <div class="lab">
+                  ثنائي إيثيل الإيثر · <span class="num" dir="ltr">40 °C</span>
+                </div>
+                <div class="track">
+                  <div class="bar" id="bar4" style="background: #7e5fa4"></div>
+                </div>
+                <div class="v" id="v4">—</div>
+              </div>
+              <p class="axis">
+                الحجم المتبخّر خلال <span class="num" dir="ltr">5 min</span> ·
+                المقياس <span class="num" dir="ltr">0 – 6 mL</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="tickrule"></div>
+        محاكاة تعليمية ثلاثية الأبعاد. القيم تمثّل نتائج نموذجية متوقَّعة لهذه
+        التجربة مع تشتُّت بسيط في القياس، وتختلف قليلًا في كل تشغيل كما يحدث في
+        المختبر.
+      </footer>
+    </div>
+
+    <!-- Pinned Re-read Summary Button -->
+    <button type="button" class="pinned-summary-btn" id="pinnedSummaryBtn" hidden>
+      <span aria-hidden="true">📋</span>
+      <span>ملخص التجربة</span>
+    </button>
+
+    <!-- Materials & Tools Popup -->
+    <div
+      class="scrim"
+      id="kitModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kitModalTitle"
+    >
+      <div class="grad-modal">
+        <div class="grad-modal-head">
+          <div class="head-txt">
+            <h3 id="kitModalTitle">المواد والأدوات</h3>
+            <p>المستلزمات المخبرية المستخدمة في تنفيذ التجربة</p>
+          </div>
+          <button
+            type="button"
+            class="modal-close-x"
+            id="closeKitBtn"
+            aria-label="إغلاق"
+            title="إغلاق"
+          >
+            ×
+          </button>
+        </div>
+        <div class="grad-modal-body">
+          <ul class="kitlist">
+            <li>محلول الإيثانول</li>
+            <li>ثنائي إيثيل إيثر</li>
+            <li>مخبار مدرَّج <span class="num" dir="ltr">(2)</span></li>
+            <li>
+              أنبوب اختبار عدد <span class="num" dir="ltr">(4)</span> وأُرقِّمها
+            </li>
+            <li>
+              كأس زجاجية فيها <span class="num" dir="ltr">100 mL</span> ماء عند
+              <span class="num" dir="ltr">40 °C</span>
+            </li>
+            <li>
+              كأس زجاجية فيها <span class="num" dir="ltr">100 mL</span> ماء عند
+              <span class="num" dir="ltr">15 °C</span>
+            </li>
+            <li>حامل أنابيب اختبار</li>
+            <li>ماسك أنابيب اختبار</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Experiment Summary & Conclusion Popup -->
+    <div
+      class="scrim"
+      id="summaryModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="summaryModalTitle"
+    >
+      <div class="grad-modal wide">
+        <div class="grad-modal-head">
+          <div class="head-txt">
+            <h3 id="summaryModalTitle">ملخص التجربة والاستنتاج</h3>
+            <p>تحليل النتائج العلمية للعوامل المؤثرة في سرعة التبخّر</p>
+          </div>
+          <button
+            type="button"
+            class="modal-close-x"
+            id="closeSummaryBtn"
+            aria-label="إغلاق"
+            title="إغلاق"
+          >
+            ×
+          </button>
+        </div>
+        <div class="grad-modal-body">
+          <div class="finding" id="fd1">
+            <span class="fno num">1</span>
+            <div class="fbody">
+              <h3>أثر نوع السائل — قوى التجاذب بين الجزيئات</h3>
+              <p id="f1"></p>
+              <p>
+                تربط جزيئاتِ الإيثانول روابطُ هيدروجينية قوية بسبب مجموعة
+                الهيدروكسيل <span class="num" dir="ltr">(–OH)</span>، بينما
+                تربط جزيئاتِ ثنائي إيثيل الإيثر قوى ثنائي قطب أضعف منها. فكلّما
+                ضعفت قوى التجاذب بين الجزيئات، قلّت الطاقة اللازمة لتحرُّر الجزيء
+                من سطح السائل، فزادت سرعة التبخّر.
+              </p>
+              <div class="bp">
+                <span
+                  >درجة غليان الإيثانول
+                  <b class="num" dir="ltr">78.4 °C</b></span
+                >
+                <span
+                  >درجة غليان ثنائي إيثيل الإيثر
+                  <b class="num" dir="ltr">34.6 °C</b></span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="finding" id="fd2">
+            <span class="fno num">2</span>
+            <div class="fbody">
+              <h3>أثر درجة الحرارة</h3>
+              <p id="f2"></p>
+              <p>
+                يزيد ارتفاعُ درجة الحرارة متوسطَ الطاقة الحركية لجزيئات السائل،
+                فيزداد عددُ الجزيئات التي تمتلك طاقة كافية للتغلّب على قوى
+                التجاذب والإفلات من السطح، فتزداد سرعة التبخّر.
+              </p>
+            </div>
+          </div>
+          <div class="finding" id="fd3">
+            <span class="fno num">3</span>
+            <div class="fbody">
+              <h3>
+                ملاحظة على ثنائي إيثيل الإيثر عند
+                <span class="num" dir="ltr">40 °C</span>
+              </h3>
+              <p>
+                درجة غليان ثنائي إيثيل الإيثر
+                <span class="num" dir="ltr">34.6 °C</span>، وهي أقلّ من درجة
+                حرارة الحمّام المائي <span class="num" dir="ltr">40 °C</span>؛
+                لذلك لم يتبخّر السائل من سطحه فحسب، بل غلى داخل الأنبوب — ولهذا
+                كان الفقد فيه الأكبر بوضوح.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="grad-modal-foot">
+          <button type="button" class="btn dark" id="closeSummaryFootBtn">
+            إغلاق الملخص
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graduated Cylinder Reader Modal -->
+    <div
+      class="scrim"
+      id="scrim"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rdTitle"
+    >
+      <div class="reader">
+        <div>
+          <h3 id="rdTitle">قراءة المخبار المدرَّج</h3>
+          <span class="tag" id="rdTag"></span>
+          <p class="val" id="rdVal">—</p>
+          <p class="sub">
+            أضع عيني في مستوى سطح السائل، وأقرأ عند <b>أسفل الهلال</b> لا عند
+            حافّته.
+          </p>
+          <button class="btn dark" id="rdOk">أُسجِّل القراءة في الجدول</button>
+        </div>
+        <div class="glasscol">
+          <svg id="rdSvg" viewBox="0 0 220 360" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      (function () {
+        /* ══ Scientific Constants & State ══ */
+        var LOSS = {
+          ethanol: { cold: [0.3, 0.12], hot: [1.3, 0.2] },
+          ether: { cold: [2.2, 0.22], hot: [5.4, 0.4] },
+        };
+        var NAME = { ethanol: "الإيثانول", ether: "ثنائي إيثيل الإيثر" };
+        var COLOR_HEX = { ethanol: "#2E8B9E", ether: "#7E5FA4" };
+        var COLOR_3D = { ethanol: 0x2e8b9e, ether: 0x7e5fa4 };
+        var START = 10,
+          TOL = 0.25,
+          CAP = 11.4,
+          WAIT_MS = 20000;
+        var RATE_FAST = 2.6,
+          RATE_FINE = 0.62,
+          RATE_DUMP = 8.5,
+          FINE_FROM = 8.2;
+        var BOIL_ETHER = 34.6;
+
+        var MODE = "guided";
+        try {
+          var m0 = localStorage.getItem("evapMode");
+          if (m0 === "free" || m0 === "guided") MODE = m0;
+        } catch (e) {}
+
+        var TUBES = [
+          { id: 1, liquid: "ethanol", bath: "cold", rx: 0.15, rz: 0.2 },
+          { id: 2, liquid: "ethanol", bath: "hot", rx: 0.85, rz: 0.2 },
+          { id: 3, liquid: "ether", bath: "cold", rx: 1.55, rz: 0.2 },
+          { id: 4, liquid: "ether", bath: "hot", rx: 2.25, rz: 0.2 },
+        ];
+        var FILL_ORDER = [1, 2, 3, 4];
+
+        var CYL_HOME = { x: 3.45, y: 0, z: 0.2, rotZ: 0 };
+        var BOTTLES = [
+          { key: "ethanol", hx: 4.55, hy: 0, hz: 0.2 },
+          { key: "ether", hx: 5.55, hy: 0, hz: 0.2 },
+        ];
+
+        var BOTTLE_POUR_ANGLE = 1.92;
+        var BOTTLE_MOUTH_LOCAL_Y = 1.80;
+        function getBottlePourPose() {
+          var sinA = Math.sin(BOTTLE_POUR_ANGLE);
+          var cosA = Math.cos(BOTTLE_POUR_ANGLE);
+          var mouthTargetX = S.cyl.x;
+          var mouthTargetY = 2.48;
+          return {
+            x: mouthTargetX + BOTTLE_MOUTH_LOCAL_Y * sinA,
+            y: mouthTargetY - BOTTLE_MOUTH_LOCAL_Y * cosA,
+            z: S.cyl.z,
+            rotZ: BOTTLE_POUR_ANGLE,
+            mouthX: mouthTargetX,
+            mouthY: mouthTargetY,
+          };
+        }
+
+        var CYL_POUR_ANGLE = 1.92;
+        var CYL_MOUTH_LOCAL_Y = 2.42;
+        function getCylPourPose(t) {
+          var sinA = Math.sin(CYL_POUR_ANGLE);
+          var cosA = Math.cos(CYL_POUR_ANGLE);
+          var mouthTargetX = t.x;
+          var mouthTargetY = t.y + 2.38;
+          return {
+            x: mouthTargetX + CYL_MOUTH_LOCAL_Y * sinA,
+            y: mouthTargetY - CYL_MOUTH_LOCAL_Y * cosA,
+            z: t.z,
+            rotZ: CYL_POUR_ANGLE,
+            mouthX: mouthTargetX,
+            mouthY: mouthTargetY,
+          };
+        }
+
+        var TUBE_POUR_ANGLE = 1.92;
+        var TUBE_MOUTH_LOCAL_Y = 2.35;
+        function getTubePourPose() {
+          var sinA = Math.sin(TUBE_POUR_ANGLE);
+          var cosA = Math.cos(TUBE_POUR_ANGLE);
+          var mouthTargetX = S.cyl.x;
+          var mouthTargetY = 2.48;
+          return {
+            x: mouthTargetX + TUBE_MOUTH_LOCAL_Y * sinA,
+            y: mouthTargetY - TUBE_MOUTH_LOCAL_Y * cosA,
+            z: S.cyl.z,
+            rotZ: TUBE_POUR_ANGLE,
+            mouthX: mouthTargetX,
+            mouthY: mouthTargetY,
+          };
+        }
+
+        var SLOTS_3D = {
+          hot: [
+            { x: -3.85, y: 0.72, z: -0.15 },
+            { x: -3.15, y: 0.72, z: 0.25 },
+          ],
+          cold: [
+            { x: -1.8, y: 0.32, z: -0.15 },
+            { x: -1.1, y: 0.32, z: 0.25 },
+          ],
+        };
+
+        var BATH_CENTERS = {
+          hot: { x: -3.5, y: 1.4, z: 0 },
+          cold: { x: -1.45, y: 1.1, z: 0 },
+        };
+
+        var COMBO = {},
+          MEAS = [],
+          FREE_TOKEN = 0,
+          WAIT_TOKEN = 0,
+          THERM_TOKEN = 0,
+          MSG = null,
+          msgTimer = null,
+          TUBE_MAX = 20,
+          summaryShownOnce = false;
+
+        var S = {};
+        function freshState() {
+          S = {
+            phase: MODE === "free" ? 10 : 0,
+            fillIdx: 0,
+            busy: false,
+            skip: null,
+            cylLiquid: null,
+            cylVol: 0,
+            cyl: { x: CYL_HOME.x, y: CYL_HOME.y, z: CYL_HOME.z, rotZ: 0 },
+            pour: null,
+            pourMode: null,
+            carried: null,
+          };
+          COMBO = {};
+          MEAS = [];
+          MSG = null;
+          summaryShownOnce = false;
+          TUBES.forEach(function (t) {
+            if (t.liq0 === undefined) {
+              t.liq0 = t.liquid;
+              t.bath0 = t.bath;
+            }
+            t.liquid = MODE === "free" ? null : t.liq0;
+            t.bath = MODE === "free" ? null : t.bath0;
+            t.where = "rack";
+            t.slot = -1;
+            t.v0 = 0;
+            t.active = false;
+            t.k = 1;
+            t.tsum = 0;
+            t.tmin = 0;
+            t.tmax = 0;
+            t.boiling = false;
+            t.elapsed = 0;
+            t.carry = false;
+            t.meas = null;
+            t.temp = undefined;
+            t.vol = 0;
+            t.filled = false;
+            t.placed = false;
+            t.evapd = false;
+            t.measured = false;
+            t.result = null;
+            t.loss = null;
+            t.x = t.rx;
+            t.y = 0.28;
+            t.z = t.rz;
+            t.rotZ = 0;
+          });
+          BOTTLES.forEach(function (b) {
+            b.x = b.hx;
+            b.y = b.hy;
+            b.z = b.hz;
+            b.rotZ = 0;
+          });
+        }
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        function clamp(v, a, b) {
+          return v < a ? a : v > b ? b : v;
+        }
+        function fmt(v) {
+          return v.toFixed(1);
+        }
+        function byId(id) {
+          for (var i = 0; i < TUBES.length; i++)
+            if (TUBES[i].id === id) return TUBES[i];
+        }
+        function bottleFor(k) {
+          for (var i = 0; i < BOTTLES.length; i++)
+            if (BOTTLES[i].key === k) return BOTTLES[i];
+        }
+        function unplacedFor(b) {
+          return TUBES.filter(function (t) {
+            return t.bath === b && !t.placed;
+          });
+        }
+        function unmeasuredFor(b) {
+          return TUBES.filter(function (t) {
+            return t.bath === b && !t.measured;
+          });
+        }
+        function tween(ms, step, done) {
+          var t0 = performance.now();
+          function frame(t) {
+            var p = clamp((t - t0) / ms, 0, 1);
+            step(p < 1 ? 1 - Math.pow(1 - p, 3) : 1);
+            if (p < 1) requestAnimationFrame(frame);
+            else if (done) done();
+          }
+          requestAnimationFrame(frame);
+        }
+
+        /* ══════════════════════════════════════════════════
+           POPUPS (MATERIALS & TOOLS + EXPERIMENT SUMMARY)
+        ══════════════════════════════════════════════════ */
+        function openKitModal() {
+          $("kitModal").setAttribute("data-open", "1");
+          $("closeKitBtn").focus();
+        }
+        function closeKitModal() {
+          $("kitModal").setAttribute("data-open", "0");
+        }
+        $("openKitBtn").onclick = openKitModal;
+        $("closeKitBtn").onclick = closeKitModal;
+        $("kitModal").addEventListener("click", function (ev) {
+          if (ev.target === $("kitModal")) closeKitModal();
+        });
+
+        function openSummaryModal() {
+          $("summaryModal").setAttribute("data-open", "1");
+          $("pinnedSummaryBtn").hidden = false;
+          $("closeSummaryBtn").focus();
+        }
+        function closeSummaryModal() {
+          $("summaryModal").setAttribute("data-open", "0");
+          $("pinnedSummaryBtn").hidden = false;
+        }
+        $("closeSummaryBtn").onclick = closeSummaryModal;
+        $("closeSummaryFootBtn").onclick = closeSummaryModal;
+        $("pinnedSummaryBtn").onclick = openSummaryModal;
+        $("summaryModal").addEventListener("click", function (ev) {
+          if (ev.target === $("summaryModal")) closeSummaryModal();
+        });
+
+        window.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") {
+            if ($("kitModal").getAttribute("data-open") === "1") closeKitModal();
+            if ($("summaryModal").getAttribute("data-open") === "1") closeSummaryModal();
+          }
+        });
+
+        /* Fullscreen Toggle */
+        $("fullscreenBtn").onclick = function () {
+          var docEl = document.documentElement;
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function () {});
+            else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        };
+        function syncFsLabel() {
+          var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          $("fsLabel").textContent = isFs ? "إنهاء ملء الشاشة" : "ملء الشاشة";
+        }
+        document.addEventListener("fullscreenchange", syncFsLabel);
+        document.addEventListener("webkitfullscreenchange", syncFsLabel);
+
+        /* ══════════════════════════════════════════════════
+           THREE.JS 3D SCENE SETUP
+        ══════════════════════════════════════════════════ */
+        var container = $("benchbox");
+        var canvas = $("canvas3d");
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x131d24);
+        scene.fog = new THREE.FogExp2(0x131d24, 0.025);
+
+        var camera = new THREE.PerspectiveCamera(
+          42,
+          container.clientWidth / container.clientHeight,
+          0.1,
+          100
+        );
+
+        function getResponsivePresets() {
+          var w = container.clientWidth || window.innerWidth;
+          var h = container.clientHeight || 540;
+          var aspect = Math.max(w / h, 0.5);
+          var vHalfTan = Math.tan(THREE.MathUtils.degToRad(42 / 2));
+          var hHalfTan = vHalfTan * aspect;
+
+          var distDefault = Math.max(10.2, 5.75 / hHalfTan);
+          var defY = 1.3 + distDefault * 0.5;
+          var defZ = distDefault * 0.866;
+
+          var distBaths = Math.max(6.8, 2.65 / hHalfTan);
+          var bathsY = 1.3 + distBaths * 0.54;
+          var bathsZ = distBaths * 0.84;
+
+          var distRack = Math.max(6.8, 3.45 / hHalfTan);
+          var rackY = 1.3 + distRack * 0.52;
+          var rackZ = distRack * 0.85;
+
+          return {
+            default: {
+              pos: [0.65, defY, defZ],
+              target: [0.65, 1.3, 0],
+            },
+            baths: {
+              pos: [-2.5, bathsY, bathsZ],
+              target: [-2.5, 1.3, 0],
+            },
+            rack: {
+              pos: [2.85, rackY, rackZ],
+              target: [2.85, 1.3, 0.15],
+            },
+          };
+        }
+
+        var CAM_PRESETS = getResponsivePresets();
+        camera.position.set(...CAM_PRESETS.default.pos);
+
+        var renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+
+        var controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(...CAM_PRESETS.default.target);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.maxPolarAngle = Math.PI / 2 - 0.04;
+        controls.minPolarAngle = 0.2;
+        controls.minDistance = 3.5;
+        controls.maxDistance = 24;
+        controls.update();
+
+        /* Lighting */
+        var hemiLight = new THREE.HemisphereLight(0xdcebf7, 0x263540, 0.8);
+        scene.add(hemiLight);
+
+        var dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        dirLight.position.set(4, 11, 7);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 25;
+        var d = 8.5;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        dirLight.shadow.bias = -0.001;
+        scene.add(dirLight);
+
+        var rimLight = new THREE.PointLight(0x5da9d6, 0.5, 18);
+        rimLight.position.set(-5, 4, -4);
+        scene.add(rimLight);
+
+        /* Materials */
+        var glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xeef7fc,
+          transparent: true,
+          opacity: 0.34,
+          roughness: 0.08,
+          metalness: 0.05,
+          ior: 1.48,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        var waterMat = new THREE.MeshPhysicalMaterial({
+          color: 0x62a9d6,
+          transparent: true,
+          opacity: 0.55,
+          roughness: 0.1,
+          depthWrite: false,
+        });
+        var metalMat = new THREE.MeshStandardMaterial({
+          color: 0x9aa8b2,
+          roughness: 0.3,
+          metalness: 0.75,
+        });
+        var darkMetalMat = new THREE.MeshStandardMaterial({
+          color: 0x242e36,
+          roughness: 0.45,
+          metalness: 0.6,
+        });
+        var amberGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x7c4514,
+          roughness: 0.15,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.92,
+        });
+
+        /* Lab Bench & Environment */
+        var benchGeo = new THREE.BoxGeometry(15.6, 0.5, 5.5);
+        var benchMat = new THREE.MeshStandardMaterial({
+          color: 0x222f38,
+          roughness: 0.65,
+          metalness: 0.15,
+        });
+        var benchMesh = new THREE.Mesh(benchGeo, benchMat);
+        benchMesh.position.set(0.6, -0.25, 0);
+        benchMesh.receiveShadow = true;
+        scene.add(benchMesh);
+
+        var gridHelper = new THREE.GridHelper(15.6, 30, 0x354957, 0x283842);
+        gridHelper.position.set(0.6, 0.002, 0);
+        scene.add(gridHelper);
+
+        /* Canvas Texture Helper */
+        function makeTextTexture(w, h, drawFn) {
+          var c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          var ctx = c.getContext("2d");
+          drawFn(ctx, w, h);
+          var tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return { tex: tex, ctx: ctx, canvas: c };
+        }
+
+        /* ── Hot Plate & Hot Beaker (Left) ── */
+        var hotGroup = new THREE.Group();
+        hotGroup.position.set(-3.5, 0, 0);
+        scene.add(hotGroup);
+
+        var plateBase = new THREE.Mesh(
+          new THREE.BoxGeometry(2.3, 0.55, 2.2),
+          new THREE.MeshStandardMaterial({ color: 0xdce4e8, roughness: 0.4 })
+        );
+        plateBase.position.y = 0.275;
+        plateBase.castShadow = true;
+        plateBase.receiveShadow = true;
+        hotGroup.add(plateBase);
+
+        var plateTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.0, 0.08, 32),
+          new THREE.MeshStandardMaterial({ color: 0x3a434a, roughness: 0.5, metalness: 0.5 })
+        );
+        plateTop.position.y = 0.58;
+        hotGroup.add(plateTop);
+
+        var hotDispObj = makeTextTexture(256, 96, function (ctx, w, h) {
+          ctx.fillStyle = "#180806";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ff4a30";
+          ctx.font = "bold 52px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("40 °C", w / 2, h / 2);
+        });
+        var hotScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.95, 0.34),
+          new THREE.MeshBasicMaterial({ map: hotDispObj.tex })
+        );
+        hotScreen.position.set(-0.35, 0.28, 1.11);
+        hotGroup.add(hotScreen);
+
+        var hotKnobMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.18, 0.14, 24),
+          metalMat
+        );
+        hotKnobMesh.rotation.x = Math.PI / 2;
+        hotKnobMesh.position.set(0.65, 0.28, 1.12);
+        hotGroup.add(hotKnobMesh);
+
+        var hotBeakerGroup = new THREE.Group();
+        hotBeakerGroup.position.set(0, 0.62, 0);
+        hotGroup.add(hotBeakerGroup);
+
+        var hotBeakerWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.88, 0.85, 1.85, 32, 1, true),
+          glassMat
+        );
+        hotBeakerWall.position.y = 0.925;
+        hotBeakerGroup.add(hotBeakerWall);
+
+        var hotWaterMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.84, 0.82, 1.35, 32),
+          waterMat
+        );
+        hotWaterMesh.position.y = 0.69;
+        hotBeakerGroup.add(hotWaterMesh);
+
+        var hotThermTube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.035, 2.3, 12),
+          glassMat
+        );
+        hotThermTube.position.set(-0.55, 1.25, -0.35);
+        hotBeakerGroup.add(hotThermTube);
+        var hotMercury = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.02, 0.02, 1.2, 10),
+          new THREE.MeshBasicMaterial({ color: 0xe84a32 })
+        );
+        hotMercury.position.set(-0.55, 0.72, -0.35);
+        hotBeakerGroup.add(hotMercury);
+
+        /* ── Cold Bath & Ice Cubes ── */
+        var coldGroup = new THREE.Group();
+        coldGroup.position.set(-1.45, 0, 0);
+        scene.add(coldGroup);
+
+        var coldBase = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 0.24, 2.0),
+          new THREE.MeshStandardMaterial({ color: 0x6b7c87, roughness: 0.5 })
+        );
+        coldBase.position.y = 0.12;
+        coldBase.castShadow = true;
+        coldBase.receiveShadow = true;
+        coldGroup.add(coldBase);
+
+        var coldDispObj = makeTextTexture(256, 96, function (ctx, w, h) {
+          ctx.fillStyle = "#081924";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#7fd0ff";
+          ctx.font = "bold 46px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("15 °C", w / 2, h / 2);
+        });
+        var coldScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.85, 0.18),
+          new THREE.MeshBasicMaterial({ map: coldDispObj.tex })
+        );
+        coldScreen.position.set(0, 0.12, 1.01);
+        coldGroup.add(coldScreen);
+
+        var coldBeakerGroup = new THREE.Group();
+        coldBeakerGroup.position.set(0, 0.24, 0);
+        coldGroup.add(coldBeakerGroup);
+
+        var coldBeakerWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.88, 0.85, 1.85, 32, 1, true),
+          glassMat
+        );
+        coldBeakerWall.position.y = 0.925;
+        coldBeakerGroup.add(coldBeakerWall);
+
+        var coldWaterMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.84, 0.82, 1.35, 32),
+          waterMat
+        );
+        coldWaterMesh.position.y = 0.69;
+        coldBeakerGroup.add(coldWaterMesh);
+
+        var coldThermTube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.035, 2.3, 12),
+          glassMat
+        );
+        coldThermTube.position.set(0.55, 1.25, -0.35);
+        coldBeakerGroup.add(coldThermTube);
+        var coldMercury = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.02, 0.02, 0.6, 10),
+          new THREE.MeshBasicMaterial({ color: 0x3b88d9 })
+        );
+        coldMercury.position.set(0.55, 0.42, -0.35);
+        coldBeakerGroup.add(coldMercury);
+
+        var iceMeshes = [];
+        var iceMat = new THREE.MeshPhysicalMaterial({
+          color: 0xdff4ff,
+          transparent: true,
+          opacity: 0.78,
+          roughness: 0.15,
+        });
+        var ICE_POS_3D = [
+          [-0.45, 1.32, 0.35],
+          [0.45, 1.32, 0.3],
+          [0.0, 1.33, -0.45],
+          [-0.35, 1.32, -0.3],
+          [0.35, 1.32, -0.25],
+          [0.0, 1.33, 0.48],
+        ];
+        for (var ic = 0; ic < 6; ic++) {
+          var cube = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.28), iceMat);
+          cube.position.set(...ICE_POS_3D[ic]);
+          cube.rotation.set(0.2 * ic, 0.5 * ic, 0.1);
+          coldBeakerGroup.add(cube);
+          iceMeshes.push(cube);
+        }
+
+        /* Drop Zone Highlights in 3D */
+        var dropHotRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.85, 1.0, 32),
+          new THREE.MeshBasicMaterial({
+            color: 0xff6b4a,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0,
+          })
+        );
+        dropHotRing.rotation.x = -Math.PI / 2;
+        dropHotRing.position.set(-3.5, 2.55, 0);
+        scene.add(dropHotRing);
+
+        var dropColdRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.85, 1.0, 32),
+          new THREE.MeshBasicMaterial({
+            color: 0x5cb8ff,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0,
+          })
+        );
+        dropColdRing.rotation.x = -Math.PI / 2;
+        dropColdRing.position.set(-1.45, 2.15, 0);
+        scene.add(dropColdRing);
+
+        /* ── Test Tube Rack ── */
+        var rackGroup = new THREE.Group();
+        rackGroup.position.set(1.2, 0, 0.2);
+        scene.add(rackGroup);
+
+        var rackBase = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.14, 0.95), metalMat);
+        rackBase.position.y = 0.07;
+        rackBase.castShadow = true;
+        rackBase.receiveShadow = true;
+        rackGroup.add(rackBase);
+
+        var rackMid = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.08, 0.85), metalMat);
+        rackMid.position.y = 1.05;
+        rackGroup.add(rackMid);
+
+        var rackTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.08, 0.85), metalMat);
+        rackTop.position.y = 1.85;
+        rackGroup.add(rackTop);
+
+        [-1.35, 1.35].forEach(function (px) {
+          var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.95, 12), metalMat);
+          post.position.set(px, 0.975, 0);
+          post.castShadow = true;
+          rackGroup.add(post);
+        });
+
+        /* ── 4 Test Tubes ── */
+        var tubeMeshes = {};
+        var interactiveObjects = [];
+
+        TUBES.forEach(function (t) {
+          var tg = new THREE.Group();
+          tg.position.set(t.rx, 0.28, t.rz);
+          scene.add(tg);
+
+          var body = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.18, 2.35, 24, 1, true),
+            glassMat
+          );
+          body.position.y = 1.175;
+          tg.add(body);
+
+          var bottom = new THREE.Mesh(
+            new THREE.SphereGeometry(0.18, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+            glassMat
+          );
+          bottom.position.y = 0.0;
+          tg.add(bottom);
+
+          var rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.185, 0.02, 10, 24),
+            glassMat
+          );
+          rim.rotation.x = Math.PI / 2;
+          rim.position.y = 2.35;
+          tg.add(rim);
+
+          var liqGeo = new THREE.CylinderGeometry(0.16, 0.16, 1, 20);
+          liqGeo.translate(0, 0.5, 0);
+          var liqMat = new THREE.MeshPhysicalMaterial({
+            color: 0x2e8b9e,
+            transparent: true,
+            opacity: 0.78,
+            roughness: 0.1,
+          });
+          var liqMesh = new THREE.Mesh(liqGeo, liqMat);
+          liqMesh.scale.y = 0.001;
+          tg.add(liqMesh);
+
+          var tagTex = makeTextTexture(128, 128, function (ctx, w, h) {
+            ctx.fillStyle = "#f4f1e8";
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#8fa6b3";
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, w - 8, h - 8);
+            ctx.fillStyle = "#16242d";
+            ctx.font = "bold 76px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(t.id), w / 2, h / 2 + 4);
+          });
+          var tagMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.28, 0.28),
+            new THREE.MeshBasicMaterial({ map: tagTex.tex, side: THREE.DoubleSide })
+          );
+          tagMesh.position.set(0, 2.08, 0.2);
+          tg.add(tagMesh);
+
+          var clampGroup = new THREE.Group();
+          var clampRing = new THREE.Mesh(
+            new THREE.TorusGeometry(0.21, 0.025, 10, 24),
+            darkMetalMat
+          );
+          clampRing.rotation.x = Math.PI / 2;
+          clampRing.position.y = 1.95;
+          clampGroup.add(clampRing);
+          var clampRod = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.022, 0.022, 1.1, 10),
+            darkMetalMat
+          );
+          clampRod.rotation.z = -Math.PI / 2.4;
+          clampRod.position.set(0.68, 2.1, 0);
+          clampGroup.add(clampRod);
+          clampGroup.visible = false;
+          tg.add(clampGroup);
+
+          var halo = new THREE.Mesh(
+            new THREE.RingGeometry(0.24, 0.33, 24),
+            new THREE.MeshBasicMaterial({
+              color: 0xf0c34a,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0,
+            })
+          );
+          halo.rotation.x = -Math.PI / 2;
+          halo.position.y = 2.45;
+          tg.add(halo);
+
+          var hitBox = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.34, 0.34, 2.7, 12),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitBox.position.y = 1.25;
+          hitBox.userData = { kind: "tube", ref: t, root: tg };
+          tg.add(hitBox);
+          interactiveObjects.push(hitBox);
+
+          tubeMeshes[t.id] = {
+            group: tg,
+            liq: liqMesh,
+            liqMat: liqMat,
+            clamp: clampGroup,
+            halo: halo,
+          };
+        });
+
+        /* ── Graduated Cylinder with Ultra-Crisp High-Contrast Graduations ── */
+        var cylGroup = new THREE.Group();
+        cylGroup.position.set(CYL_HOME.x, CYL_HOME.y, CYL_HOME.z);
+        scene.add(cylGroup);
+
+        var cylBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.48, 0.12, 24),
+          glassMat
+        );
+        cylBase.position.y = 0.06;
+        cylGroup.add(cylBase);
+
+        var cylBody = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 2.3, 32, 1, true),
+          glassMat
+        );
+        cylBody.position.y = 1.27;
+        cylGroup.add(cylBody);
+
+        var cylRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.245, 0.018, 10, 28),
+          glassMat
+        );
+        cylRim.rotation.x = Math.PI / 2;
+        cylRim.position.y = 2.42;
+        cylGroup.add(cylRim);
+
+        var gradObj = makeTextTexture(1024, 2048, function (ctx, w, h) {
+          ctx.clearRect(0, 0, w, h);
+
+          var cx = w * 0.52;
+          var panelW = 290;
+          var grd = ctx.createLinearGradient(cx - 190, 0, cx + 120, 0);
+          grd.addColorStop(0, "rgba(10, 18, 26, 0.15)");
+          grd.addColorStop(0.25, "rgba(10, 18, 26, 0.72)");
+          grd.addColorStop(0.85, "rgba(10, 18, 26, 0.72)");
+          grd.addColorStop(1, "rgba(10, 18, 26, 0.0)");
+          ctx.fillStyle = grd;
+          ctx.fillRect(cx - 190, 60, panelW, h - 100);
+
+          for (var ml = 0.5; ml <= 11.5; ml += 0.5) {
+            var yWorld = 0.14 + ml * 0.185;
+            var fracFromBottom = (yWorld - 0.12) / 2.3;
+            var py = h * (1 - fracFromBottom);
+            if (py < 80 || py > h - 25) continue;
+
+            var isInt = Math.abs(ml - Math.round(ml)) < 0.01;
+            var valInt = Math.round(ml);
+            var isTen = valInt === 10 && isInt;
+            var isFive = valInt === 5 && isInt;
+
+            var tickLen = isTen ? 115 : isFive ? 95 : isInt ? 78 : 42;
+
+            ctx.strokeStyle = isTen
+              ? "#ffd54f"
+              : isInt
+                ? "#ffffff"
+                : "rgba(210, 232, 245, 0.85)";
+            ctx.lineWidth = isTen ? 11 : isInt ? 7 : 4.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx - 18, py);
+            ctx.lineTo(cx - 18 + tickLen, py);
+            ctx.stroke();
+
+            if (isInt && valInt >= 1 && valInt <= 11) {
+              ctx.save();
+              ctx.font = isTen
+                ? "700 72px 'IBM Plex Mono', monospace"
+                : "700 58px 'IBM Plex Mono', monospace";
+              ctx.textAlign = "right";
+              ctx.textBaseline = "middle";
+              ctx.lineWidth = 8;
+              ctx.strokeStyle = "#081017";
+              ctx.strokeText(String(valInt), cx - 34, py);
+
+              ctx.fillStyle = isTen ? "#ffd54f" : "#ffffff";
+              ctx.fillText(String(valInt), cx - 34, py);
+              ctx.restore();
+
+              if (isTen) {
+                ctx.fillStyle = "#ffd54f";
+                ctx.beginPath();
+                ctx.moveTo(cx + tickLen - 10, py);
+                ctx.lineTo(cx + tickLen + 14, py - 14);
+                ctx.lineTo(cx + tickLen + 14, py + 14);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+
+          ctx.save();
+          ctx.font = "700 54px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = "#081017";
+          ctx.strokeText("mL", cx - 10, 88);
+          ctx.fillStyle = "#ffd54f";
+          ctx.fillText("mL", cx - 10, 88);
+          ctx.restore();
+        });
+
+        var cylGradMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(
+            0.246,
+            0.246,
+            2.3,
+            36,
+            1,
+            true,
+            -Math.PI * 0.42,
+            Math.PI * 0.84
+          ),
+          new THREE.MeshBasicMaterial({
+            map: gradObj.tex,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.FrontSide,
+          })
+        );
+        cylGradMesh.position.y = 1.27;
+        cylGroup.add(cylGradMesh);
+
+        var cylLiqGeo = new THREE.CylinderGeometry(0.215, 0.215, 1, 24);
+        cylLiqGeo.translate(0, 0.5, 0);
+        var cylLiqMat = new THREE.MeshPhysicalMaterial({
+          color: 0x2e8b9e,
+          transparent: true,
+          opacity: 0.82,
+          roughness: 0.1,
+        });
+        var cylLiqMesh = new THREE.Mesh(cylLiqGeo, cylLiqMat);
+        cylLiqMesh.position.y = 0.14;
+        cylLiqMesh.scale.y = 0.001;
+        cylGroup.add(cylLiqMesh);
+
+        /* 10 mL Target Ring */
+        var cylTargetRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.248, 0.016, 8, 28),
+          new THREE.MeshBasicMaterial({ color: 0xf0c34a })
+        );
+        cylTargetRing.rotation.x = Math.PI / 2;
+        cylTargetRing.position.y = 0.14 + 1.85;
+        cylGroup.add(cylTargetRing);
+
+        var cylHalo = new THREE.Mesh(
+          new THREE.RingGeometry(0.32, 0.44, 28),
+          new THREE.MeshBasicMaterial({
+            color: 0xf0c34a,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0,
+          })
+        );
+        cylHalo.rotation.x = -Math.PI / 2;
+        cylHalo.position.y = 2.48;
+        cylGroup.add(cylHalo);
+
+        var cylHit = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.48, 0.48, 2.7, 12),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        cylHit.position.y = 1.3;
+        cylHit.userData = { kind: "cyl", ref: null, root: cylGroup };
+        cylGroup.add(cylHit);
+        interactiveObjects.push(cylHit);
+
+        /* ── Reagent Bottles (Ethanol & Diethyl Ether) Beside the Cylinder ── */
+        var bottleMeshes = {};
+        BOTTLES.forEach(function (b) {
+          var bg = new THREE.Group();
+          bg.position.set(b.hx, b.hy, b.hz);
+          scene.add(bg);
+
+          var bBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.38, 0.38, 1.25, 24),
+            amberGlassMat
+          );
+          bBody.position.y = 0.625;
+          bBody.castShadow = true;
+          bg.add(bBody);
+
+          var bShoulder = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.14, 0.38, 0.32, 24),
+            amberGlassMat
+          );
+          bShoulder.position.y = 1.41;
+          bg.add(bShoulder);
+
+          var bNeck = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.13, 0.14, 0.24, 20),
+            amberGlassMat
+          );
+          bNeck.position.y = 1.68;
+          bg.add(bNeck);
+
+          var bLip = new THREE.Mesh(
+            new THREE.TorusGeometry(0.135, 0.022, 10, 24),
+            amberGlassMat
+          );
+          bLip.rotation.x = Math.PI / 2;
+          bLip.position.y = 1.80;
+          bg.add(bLip);
+
+          var isEth = b.key === "ethanol";
+          var bTex = makeTextTexture(256, 192, function (ctx, w, h) {
+            ctx.fillStyle = "#f4f1e6";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = COLOR_HEX[b.key];
+            ctx.fillRect(0, 0, w, 28);
+            ctx.fillStyle = "#16242d";
+            ctx.font = "bold 36px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(isEth ? "Ethanol" : "Diethyl Ether", w / 2, 85);
+            ctx.font = "24px monospace";
+            ctx.fillStyle = "#4e626e";
+            ctx.fillText(isEth ? "C2H5OH" : "C4H10O", w / 2, 132);
+          });
+          var lblMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.386, 0.386, 0.72, 24, 1, true, -0.8, 1.6),
+            new THREE.MeshBasicMaterial({ map: bTex.tex })
+          );
+          lblMesh.position.y = 0.65;
+          bg.add(lblMesh);
+
+          var bHalo = new THREE.Mesh(
+            new THREE.RingGeometry(0.42, 0.54, 28),
+            new THREE.MeshBasicMaterial({
+              color: COLOR_3D[b.key],
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0,
+            })
+          );
+          bHalo.rotation.x = -Math.PI / 2;
+          bHalo.position.y = 0.03;
+          bg.add(bHalo);
+
+          var bHit = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.5, 0.5, 2.0, 12),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          bHit.position.y = 0.95;
+          bHit.userData = { kind: "bottle", ref: b, root: bg };
+          bg.add(bHit);
+          interactiveObjects.push(bHit);
+
+          bottleMeshes[b.key] = { group: bg, halo: bHalo };
+        });
+
+        /* ── Pouring Stream 3D ── */
+        var streamGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 10);
+        streamGeo.translate(0, -0.5, 0);
+        var streamMat = new THREE.MeshBasicMaterial({
+          color: 0x2e8b9e,
+          transparent: true,
+          opacity: 0.85,
+        });
+        var streamMesh = new THREE.Mesh(streamGeo, streamMat);
+        streamMesh.visible = false;
+        scene.add(streamMesh);
+
+        function showStream3D(x, yTop, yBot, z, hexColor) {
+          var len = Math.max(0.05, yTop - yBot);
+          streamMesh.position.set(x, yTop, z);
+          streamMesh.scale.set(1, len, 1);
+          streamMat.color.setHex(hexColor);
+          streamMesh.visible = true;
+        }
+        function hideStream3D() {
+          streamMesh.visible = false;
+        }
+
+        /* ── 3D Particle Systems (Steam & Boiling Bubbles) ── */
+        var particles = [];
+        var partGeo = new THREE.SphereGeometry(0.045, 8, 8);
+        for (var pIdx = 0; pIdx < 45; pIdx++) {
+          var pm = new THREE.Mesh(
+            partGeo,
+            new THREE.MeshBasicMaterial({
+              color: 0xffffff,
+              transparent: true,
+              opacity: 0.45,
+            })
+          );
+          pm.visible = false;
+          scene.add(pm);
+          particles.push({
+            mesh: pm,
+            type: pIdx < 25 ? "steam" : "boil",
+            phase: Math.random(),
+            ox: (Math.random() - 0.5) * 1.1,
+            oz: (Math.random() - 0.5) * 1.1,
+            tubeId: (pIdx % 4) + 1,
+          });
+        }
+
+        /* ══ Sync 3D Meshes with Simulation State ══ */
+        function sync3D() {
+          TUBES.forEach(function (t) {
+            var m = tubeMeshes[t.id];
+            m.group.position.set(t.x, t.y, t.z);
+            m.group.rotation.z = t.rotZ || 0;
+            var h = clamp((t.vol / 12) * 2.1, 0.001, 2.2);
+            m.liq.scale.y = h;
+            if (t.liquid) m.liqMat.color.setHex(COLOR_3D[t.liquid]);
+          });
+          BOTTLES.forEach(function (b) {
+            var m = bottleMeshes[b.key];
+            m.group.position.set(b.x, b.y, b.z);
+            m.group.rotation.z = b.rotZ || 0;
+          });
+          cylGroup.position.set(S.cyl.x, S.cyl.y, S.cyl.z);
+          cylGroup.rotation.z = S.cyl.rotZ || 0;
+          var ch = clamp((S.cylVol / 10) * 1.85, 0.001, 2.15);
+          cylLiqMesh.scale.y = ch;
+          if (S.cylLiquid) cylLiqMat.color.setHex(COLOR_3D[S.cylLiquid]);
+
+          var off = Math.abs(S.cylVol - START);
+          if (S.phase === 1 && S.cylVol > 0.2) {
+            cylTargetRing.material.color.setHex(
+              off <= TOL ? 0x6fcf97 : S.cylVol > START ? 0xf0a48c : 0xf0c34a
+            );
+          } else {
+            cylTargetRing.material.color.setHex(0xf0c34a);
+          }
+        }
+
+        /* ══ Spatial + Screen-Space Target Proximity Helper ══ */
+        var _projA = new THREE.Vector3();
+        var _projB = new THREE.Vector3();
+        function projectScreenPx(x, y, z, out) {
+          out.set(x, y, z).project(camera);
+          var w = container.clientWidth || 1;
+          var h = container.clientHeight || 1;
+          out.x = (out.x + 1) * 0.5 * w;
+          out.y = (1 - out.y) * 0.5 * h;
+          return out;
+        }
+        function isNearTarget3D(objPos, targetPos, maxWorldX, maxWorldZ, maxScreenPx) {
+          var worldHit =
+            Math.abs(objPos.x - targetPos.x) <= maxWorldX &&
+            Math.abs(objPos.z - targetPos.z) <= maxWorldZ;
+          if (worldHit) return true;
+          projectScreenPx(objPos.x, objPos.y, objPos.z, _projA);
+          projectScreenPx(targetPos.x, targetPos.y, targetPos.z, _projB);
+          return Math.hypot(_projA.x - _projB.x, _projA.y - _projB.y) <= maxScreenPx;
+        }
+        function detectHoveredBath(objPos) {
+          var overHot = isNearTarget3D(objPos, BATH_CENTERS.hot, 1.25, 2.2, 82);
+          var overCold = isNearTarget3D(objPos, BATH_CENTERS.cold, 1.25, 2.2, 82);
+          if (overHot && overCold) {
+            return Math.abs(objPos.x - BATH_CENTERS.hot.x) <
+              Math.abs(objPos.x - BATH_CENTERS.cold.x)
+              ? "hot"
+              : "cold";
+          }
+          if (overHot) return "hot";
+          if (overCold) return "cold";
+          return null;
+        }
+
+        /* ══ Raycasting & Dragging in 3D ══ */
+        var raycaster = new THREE.Raycaster();
+        var pointer = new THREE.Vector2();
+        var dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.55);
+        var planeHit = new THREE.Vector3();
+        var DOWN = null;
+        var tooltip = $("tooltip3d");
+
+        function updatePointer(ev) {
+          var rect = canvas.getBoundingClientRect();
+          pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        function grabbable() {
+          var out = [];
+          if (S.busy) return out;
+          if (MODE === "free") {
+            BOTTLES.forEach(function (b) {
+              if (!S.pour || S.pour.liquid === b.key)
+                out.push({ kind: "bottle", ref: b });
+            });
+            if (!S.pour) {
+              if (S.cylVol > 0.05) out.push({ kind: "cyl", ref: null });
+              TUBES.forEach(function (t) {
+                out.push({ kind: "tube", ref: t });
+              });
+            }
+            return out;
+          }
+          if (S.phase === 1) {
+            var need = byId(FILL_ORDER[S.fillIdx]);
+            if (!need) return out;
+            if (
+              S.cylVol <= START + TOL &&
+              (!S.cylLiquid || S.cylLiquid === need.liquid)
+            )
+              out.push({ kind: "bottle", ref: bottleFor(need.liquid) });
+            if (Math.abs(S.cylVol - START) <= TOL && !S.pour)
+              out.push({ kind: "cyl", ref: null });
+          } else if (S.phase === 2 || S.phase === 5) {
+            var bath = S.phase === 2 ? "cold" : "hot";
+            unplacedFor(bath).forEach(function (t) {
+              out.push({ kind: "tube", ref: t });
+            });
+          } else if (S.phase === 4 || S.phase === 7) {
+            var bath2 = S.phase === 4 ? "cold" : "hot";
+            unmeasuredFor(bath2).forEach(function (t) {
+              out.push({ kind: "tube", ref: t });
+            });
+          }
+          return out;
+        }
+
+        function isItemLive(kind, ref) {
+          var list = grabbable();
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].kind === kind && list[i].ref === ref) return list[i];
+          }
+          return null;
+        }
+
+        function getLabelFor(kind, ref) {
+          if (kind === "bottle") return "زجاجة " + NAME[ref.key];
+          if (kind === "cyl") return "المخبار المدرَّج (" + fmt(S.cylVol) + " mL)";
+          if (kind === "tube")
+            return (
+              "أنبوب " +
+              ref.id +
+              (ref.liquid ? " · " + NAME[ref.liquid] : " (فارغ)")
+            );
+          return "";
+        }
+
+        canvas.addEventListener("pointerdown", function (ev) {
+          if (S.busy) return;
+          updatePointer(ev);
+          raycaster.setFromCamera(pointer, camera);
+          var hits = raycaster.intersectObjects(interactiveObjects, false);
+          if (!hits.length) return;
+
+          var data = hits[0].object.userData;
+          var it = isItemLive(data.kind, data.ref);
+          if (!it) return;
+
+          controls.enabled = false;
+          tooltip.style.display = "none";
+
+          if (it.kind === "bottle" && S.pour) {
+            releaseBottle(it.ref);
+            controls.enabled = true;
+            return;
+          }
+
+          DOWN = {
+            item: it,
+            t0: Date.now(),
+            sx: ev.clientX,
+            sy: ev.clientY,
+            moved: false,
+          };
+
+          if (it.kind === "tube") {
+            if (MODE === "free") it.ref.carry = true;
+            S.carried = { kind: "tube", id: it.ref.id };
+            tubeMeshes[it.ref.id].clamp.visible = true;
+          } else if (it.kind === "cyl") {
+            S.carried = { kind: "cyl" };
+          }
+          updateDropHighlights3D();
+        });
+
+        canvas.addEventListener(
+          "touchstart",
+          function (ev) {
+            if (ev.touches.length > 1 && DOWN) {
+              DOWN = null;
+              controls.enabled = true;
+              dropHotRing.material.opacity = 0;
+              dropColdRing.material.opacity = 0;
+            }
+          },
+          { passive: true }
+        );
+
+        window.addEventListener("pointermove", function (ev) {
+          updatePointer(ev);
+          if (!DOWN) {
+            if (ev.pointerType === "mouse") {
+              raycaster.setFromCamera(pointer, camera);
+              var hits = raycaster.intersectObjects(interactiveObjects, false);
+              if (hits.length && !S.busy) {
+                var d = hits[0].object.userData;
+                var liveIt = isItemLive(d.kind, d.ref);
+                canvas.style.cursor = liveIt ? "grab" : "default";
+                tooltip.textContent = getLabelFor(d.kind, d.ref);
+                var rect = container.getBoundingClientRect();
+                tooltip.style.left = ev.clientX - rect.left + "px";
+                tooltip.style.top = ev.clientY - rect.top + "px";
+                tooltip.style.display = "block";
+              } else {
+                canvas.style.cursor = "default";
+                tooltip.style.display = "none";
+              }
+            }
+            return;
+          }
+
+          if (
+            Math.abs(ev.clientX - DOWN.sx) + Math.abs(ev.clientY - DOWN.sy) >
+            8
+          ) {
+            DOWN.moved = true;
+          }
+
+          raycaster.setFromCamera(pointer, camera);
+          if (!raycaster.ray.intersectPlane(dragPlane, planeHit)) return;
+
+          var it = DOWN.item;
+          var px = clamp(planeHit.x, -4.8, 6.2);
+          var pz = clamp(planeHit.z, -1.8, 1.8);
+
+          if (it.kind === "bottle") {
+            var b = it.ref;
+            var overCyl = isNearTarget3D(
+              { x: px, y: 1.2, z: pz },
+              { x: S.cyl.x, y: 1.4, z: S.cyl.z },
+              1.25,
+              1.6,
+              75
+            );
+            if (overCyl && canPour(b)) {
+              var pose = getBottlePourPose();
+              b.x = pose.x;
+              b.y = pose.y;
+              b.z = pose.z;
+              b.rotZ = pose.rotZ;
+              sync3D();
+              if (!S.pour && DOWN.moved) {
+                S.pourMode = "drag";
+                startPour({ kind: "bottleToCyl", liquid: b.key });
+                refresh();
+              }
+            } else {
+              if (S.pour) {
+                stopPour();
+                updateReadout();
+                refresh();
+              }
+              b.x = px;
+              b.y = 0.8;
+              b.z = pz;
+              b.rotZ = 0;
+              sync3D();
+            }
+          } else if (it.kind === "cyl") {
+            S.cyl.x = px;
+            S.cyl.y = 0.9;
+            S.cyl.z = pz;
+            sync3D();
+
+            if (DOWN.moved && !S.busy && !S.pour) {
+              if (MODE === "guided") {
+                var need = byId(FILL_ORDER[S.fillIdx]);
+                if (
+                  need &&
+                  Math.abs(S.cylVol - START) <= TOL &&
+                  isNearTarget3D(
+                    { x: px, y: 1.5, z: pz },
+                    { x: need.rx, y: 1.4, z: need.rz },
+                    1.05,
+                    1.6,
+                    70
+                  )
+                ) {
+                  DOWN = null;
+                  controls.enabled = true;
+                  tooltip.style.display = "none";
+                  commitCylToTube(need);
+                  return;
+                }
+              } else if (MODE === "free") {
+                var targetTube = null;
+                var bestDist = Infinity;
+                TUBES.forEach(function (t) {
+                  if (
+                    freeCanFill(t) &&
+                    isNearTarget3D(
+                      { x: px, y: 1.5, z: pz },
+                      { x: t.rx, y: 1.4, z: t.rz },
+                      0.95,
+                      1.6,
+                      65
+                    )
+                  ) {
+                    var d = Math.hypot(px - t.rx, pz - t.rz);
+                    if (d < bestDist) {
+                      bestDist = d;
+                      targetTube = t;
+                    }
+                  }
+                });
+                if (targetTube) {
+                  DOWN = null;
+                  controls.enabled = true;
+                  tooltip.style.display = "none";
+                  commitCylToTube(targetTube);
+                  return;
+                }
+              }
+            }
+          } else if (it.kind === "tube") {
+            var t = it.ref;
+            t.x = px;
+            t.y = 1.45;
+            t.z = pz;
+            sync3D();
+
+            var hoveredB = detectHoveredBath({ x: t.x, y: t.y + 0.8, z: t.z });
+            if (MODE === "free") {
+              dropHotRing.material.opacity = hoveredB === "hot" ? 1.0 : 0.65;
+              dropColdRing.material.opacity = hoveredB === "cold" ? 1.0 : 0.65;
+            } else if (S.phase === 2 || S.phase === 5) {
+              var expBath = S.phase === 2 ? "cold" : "hot";
+              if (expBath === "cold") {
+                dropColdRing.material.opacity = hoveredB === "cold" ? 1.0 : 0.7;
+              } else {
+                dropHotRing.material.opacity = hoveredB === "hot" ? 1.0 : 0.7;
+              }
+            }
+          }
+        });
+
+        window.addEventListener("pointercancel", function () {
+          if (!DOWN) return;
+          DOWN = null;
+          controls.enabled = true;
+          dropHotRing.material.opacity = 0;
+          dropColdRing.material.opacity = 0;
+        });
+
+        window.addEventListener("pointerup", function (ev) {
+          if (!DOWN) return;
+          controls.enabled = true;
+          var it = DOWN.item;
+          var tap = !DOWN.moved && Date.now() - DOWN.t0 < 400;
+          DOWN = null;
+          dropHotRing.material.opacity = 0;
+          dropColdRing.material.opacity = 0;
+
+          if (it.kind === "bottle") {
+            if (S.pour) {
+              if (S.pourMode === "drag" && !tap) releaseBottle(it.ref);
+              else {
+                S.pourMode = "toggle";
+                refresh();
+              }
+              return;
+            }
+            if (tap) {
+              engageBottle(it.ref, "toggle");
+              return;
+            }
+            releaseBottle(it.ref);
+            return;
+          }
+
+          if (MODE === "free" && it.kind === "cyl") {
+            freeDropCyl3D(tap);
+            return;
+          }
+          if (MODE === "free" && it.kind === "tube") {
+            freeDropTube3D(it.ref);
+            return;
+          }
+
+          if (it.kind === "cyl") {
+            var need = byId(FILL_ORDER[S.fillIdx]);
+            var nearTube =
+              need &&
+              isNearTarget3D(
+                { x: S.cyl.x, y: 1.5, z: S.cyl.z },
+                { x: need.rx, y: 1.4, z: need.rz },
+                1.15,
+                1.7,
+                75
+              );
+            if (need && (tap || nearTube)) commitCylToTube(need);
+            else {
+              S.carried = null;
+              S.busy = true;
+              homeCyl(function () {
+                S.busy = false;
+                refresh();
+              });
+            }
+            return;
+          }
+
+          if (it.kind === "tube") {
+            var t = it.ref;
+            if (S.phase === 2 || S.phase === 5) {
+              var expectedBath = S.phase === 2 ? "cold" : "hot";
+              var hoveredBath = detectHoveredBath({
+                x: t.x,
+                y: t.y + 0.8,
+                z: t.z,
+              });
+              if (tap || hoveredBath === expectedBath) {
+                if (bathReady(expectedBath)) commitTubeToBath(t);
+                else {
+                  S.carried = null;
+                  S.busy = true;
+                  homeTube(t, function () {
+                    S.busy = false;
+                    refresh();
+                  });
+                }
+              } else {
+                if (hoveredBath && hoveredBath !== expectedBath) {
+                  freeMsg(
+                    expectedBath === "cold"
+                      ? "الأنبوب رقم " +
+                          t.id +
+                          " مخصّص للحمّام البارد (15 °C) وليس الساخن."
+                      : "الأنبوب رقم " +
+                          t.id +
+                          " مخصّص للحمّام الساخن (40 °C) وليس البارد."
+                  );
+                }
+                S.carried = null;
+                S.busy = true;
+                homeTube(t, function () {
+                  S.busy = false;
+                  refresh();
+                });
+              }
+              return;
+            }
+            if (S.phase === 4 || S.phase === 7) {
+              var nearCyl = isNearTarget3D(
+                { x: t.x, y: t.y + 0.8, z: t.z },
+                { x: S.cyl.x, y: 1.4, z: S.cyl.z },
+                1.3,
+                2.0,
+                82
+              );
+              if (tap || nearCyl) commitTubeToCyl(t);
+              else returnTubeToBath(t);
+              return;
+            }
+          }
+        });
+
+        function updateDropHighlights3D() {
+          dropHotRing.material.opacity = 0;
+          dropColdRing.material.opacity = 0;
+          if (MODE === "free") {
+            if (S.carried && S.carried.kind === "tube") {
+              dropHotRing.material.opacity = 0.75;
+              dropColdRing.material.opacity = 0.75;
+            }
+            return;
+          }
+          if ((S.phase === 2 || S.phase === 5) && S.carried && S.carried.kind === "tube") {
+            if (S.phase === 2) dropColdRing.material.opacity = 0.85;
+            else dropHotRing.material.opacity = 0.85;
+          }
+        }
+
+        /* ══ Pouring Logic ══ */
+        function startPour(spec) {
+          if (S.pour) return;
+          S.pour = spec;
+          S.pour.last = performance.now();
+          function step(dt) {
+            var p = S.pour;
+            if (!p) return;
+            if (p.kind === "bottleToCyl") {
+              var rate = S.cylVol < FINE_FROM ? RATE_FAST : RATE_FINE;
+              S.cylVol = Math.min(CAP, S.cylVol + rate * dt);
+              S.cylLiquid = p.liquid;
+              var pose = getBottlePourPose();
+              var activeBottle = bottleFor(p.liquid);
+              if (activeBottle) {
+                activeBottle.x = pose.x;
+                activeBottle.y = pose.y;
+                activeBottle.z = pose.z;
+                activeBottle.rotZ = pose.rotZ;
+              }
+              sync3D();
+              var topLiquidY = 0.14 + (S.cylVol / 10) * 1.85;
+              showStream3D(pose.mouthX, pose.mouthY, topLiquidY, pose.z, COLOR_3D[p.liquid]);
+              updateReadout();
+              if (S.cylVol >= CAP - 0.001) {
+                stopPour();
+                refresh();
+              }
+            } else if (p.kind === "cylToTube") {
+              var t = p.tube,
+                d = Math.min(S.cylVol, RATE_DUMP * dt);
+              S.cylVol -= d;
+              t.vol += d;
+              t.liquid = S.cylLiquid || t.liquid;
+              var cPose = getCylPourPose(t);
+              S.cyl.x = cPose.x;
+              S.cyl.y = cPose.y;
+              S.cyl.z = cPose.z;
+              S.cyl.rotZ = cPose.rotZ;
+              sync3D();
+              var tubeTopLiqY = t.y + clamp((t.vol / 12) * 2.1, 0.04, 2.1);
+              showStream3D(cPose.mouthX, cPose.mouthY, tubeTopLiqY, cPose.z, COLOR_3D[t.liquid]);
+              if (S.cylVol <= 0.001) {
+                S.cylVol = 0;
+                sync3D();
+                stopPour();
+                p.done();
+              }
+            } else if (p.kind === "tubeToCyl") {
+              var tt = p.tube,
+                dd = Math.min(tt.vol, RATE_DUMP * dt);
+              tt.vol -= dd;
+              S.cylVol += dd;
+              S.cylLiquid = tt.liquid;
+              var tPose = getTubePourPose();
+              tt.x = tPose.x;
+              tt.y = tPose.y;
+              tt.z = tPose.z;
+              tt.rotZ = tPose.rotZ;
+              sync3D();
+              var cylTopLiqY = 0.14 + (S.cylVol / 10) * 1.85;
+              showStream3D(tPose.mouthX, tPose.mouthY, cylTopLiqY, tPose.z, COLOR_3D[tt.liquid]);
+              if (tt.vol <= 0.001) {
+                tt.vol = 0;
+                sync3D();
+                stopPour();
+                p.done();
+              }
+            }
+          }
+          function tick(now) {
+            if (!S.pour) return;
+            var dt = (now - S.pour.last) / 1000;
+            S.pour.last = now;
+            step(Math.min(dt, 0.05));
+            if (S.pour) S.pour.raf = requestAnimationFrame(tick);
+          }
+          S.pour.raf = requestAnimationFrame(tick);
+        }
+
+        function stopPour() {
+          if (!S.pour) return;
+          if (S.pour.raf) cancelAnimationFrame(S.pour.raf);
+          S.pour = null;
+          hideStream3D();
+        }
+
+        function updateReadout() {
+          var r = $("readout");
+          if (MODE === "free") {
+            if (S.cylVol < 0.05 && !S.pour) {
+              r.hidden = true;
+              return;
+            }
+            r.hidden = false;
+            r.removeAttribute("data-ok");
+            r.removeAttribute("data-over");
+            r.innerHTML = fmt(S.cylVol) + "<small> mL</small>";
+            return;
+          }
+          if (S.phase !== 1 || (S.cylVol < 0.05 && !S.pour)) {
+            r.hidden = true;
+            return;
+          }
+          r.hidden = false;
+          var off = Math.abs(S.cylVol - START);
+          r.setAttribute("data-ok", off <= TOL ? "1" : "0");
+          r.setAttribute("data-over", S.cylVol > START + TOL ? "1" : "0");
+          r.innerHTML = fmt(S.cylVol) + "<small> / 10.0 mL</small>";
+        }
+
+        /* ══ Bottle Engage & Release ══ */
+        function canPour(b) {
+          if (MODE === "free") {
+            if (S.busy) return false;
+            if (S.cylVol > 0.05 && S.cylLiquid && S.cylLiquid !== b.key)
+              return false;
+            return S.cylVol < CAP - 0.05;
+          }
+          if (S.phase !== 1 || S.busy) return false;
+          var need = byId(FILL_ORDER[S.fillIdx]);
+          if (!need || need.liquid !== b.key) return false;
+          if (S.cylLiquid && S.cylLiquid !== b.key) return false;
+          return S.cylVol <= START + TOL;
+        }
+
+        function engageBottle(b, mode) {
+          if (!canPour(b) || S.pour) return;
+          S.pourMode = mode;
+          var pose = getBottlePourPose();
+          b.x = pose.x;
+          b.y = pose.y;
+          b.z = pose.z;
+          b.rotZ = pose.rotZ;
+          sync3D();
+          startPour({ kind: "bottleToCyl", liquid: b.key });
+          refresh();
+        }
+
+        function releaseBottle(b) {
+          stopPour();
+          S.pourMode = null;
+          var x0 = b.x,
+            y0 = b.y,
+            z0 = b.z,
+            r0 = b.rotZ;
+          S.busy = true;
+          refresh();
+          tween(
+            380,
+            function (p) {
+              b.x = x0 + (b.hx - x0) * p;
+              b.y = y0 + (b.hy - y0) * p;
+              b.z = z0 + (b.hz - z0) * p;
+              b.rotZ = r0 * (1 - p);
+              sync3D();
+            },
+            function () {
+              b.x = b.hx;
+              b.y = b.hy;
+              b.z = b.hz;
+              b.rotZ = 0;
+              sync3D();
+              S.busy = false;
+              refresh();
+            }
+          );
+        }
+
+        /* ══ Commits & Animations ══ */
+        function commitCylToTube(t) {
+          S.busy = true;
+          S.carried = null;
+          refresh();
+          var c0 = { x: S.cyl.x, y: S.cyl.y, z: S.cyl.z, rotZ: S.cyl.rotZ };
+          var dst = getCylPourPose(t);
+          tween(
+            260,
+            function (p) {
+              S.cyl.x = c0.x + (dst.x - c0.x) * p;
+              S.cyl.y = c0.y + (dst.y - c0.y) * p;
+              S.cyl.z = c0.z + (dst.z - c0.z) * p;
+              S.cyl.rotZ = c0.rotZ + (dst.rotZ - c0.rotZ) * p;
+              sync3D();
+            },
+            function () {
+              startPour({
+                kind: "cylToTube",
+                tube: t,
+                done: function () {
+                  t.filled = true;
+                  S.cylLiquid = null;
+                  if (MODE === "guided") S.fillIdx++;
+                  else {
+                    t.elapsed = 0;
+                    t.active = false;
+                    t.bath = null;
+                    t.v0 = t.vol;
+                  }
+                  homeCyl(function () {
+                    S.busy = false;
+                    refresh();
+                  });
+                },
+              });
+            }
+          );
+        }
+
+        function homeCyl(after) {
+          var c0 = { x: S.cyl.x, y: S.cyl.y, z: S.cyl.z, rotZ: S.cyl.rotZ };
+          tween(
+            380,
+            function (p) {
+              S.cyl.x = c0.x + (CYL_HOME.x - c0.x) * p;
+              S.cyl.y = c0.y + (CYL_HOME.y - c0.y) * p;
+              S.cyl.z = c0.z + (CYL_HOME.z - c0.z) * p;
+              S.cyl.rotZ = c0.rotZ * (1 - p);
+              sync3D();
+            },
+            function () {
+              S.cyl = { x: CYL_HOME.x, y: CYL_HOME.y, z: CYL_HOME.z, rotZ: 0 };
+              sync3D();
+              if (after) after();
+            }
+          );
+        }
+
+        function commitTubeToBath(t) {
+          S.busy = true;
+          S.carried = null;
+          var slotIdx = t.id === 1 || t.id === 2 ? 0 : 1;
+          var dst = SLOTS_3D[t.bath][slotIdx];
+          var x0 = t.x,
+            y0 = t.y,
+            z0 = t.z;
+          tween(
+            480,
+            function (p) {
+              var lift = Math.sin(p * Math.PI) * 1.4;
+              t.x = x0 + (dst.x - x0) * p;
+              t.y = y0 + (dst.y - y0) * p + lift;
+              t.z = z0 + (dst.z - z0) * p;
+              sync3D();
+            },
+            function () {
+              t.x = dst.x;
+              t.y = dst.y;
+              t.z = dst.z;
+              t.placed = true;
+              tubeMeshes[t.id].clamp.visible = false;
+              sync3D();
+              S.busy = false;
+              refresh();
+            }
+          );
+        }
+
+        function commitTubeToCyl(t) {
+          S.busy = true;
+          S.carried = null;
+          var x0 = t.x,
+            y0 = t.y,
+            z0 = t.z,
+            startVol = t.vol;
+          var dst = getTubePourPose();
+          S.cylLiquid = t.liquid;
+          S.cylVol = 0;
+          sync3D();
+          tween(
+            420,
+            function (p) {
+              t.x = x0 + (dst.x - x0) * p;
+              t.y = y0 + (dst.y - y0) * p;
+              t.z = z0 + (dst.z - z0) * p;
+              t.rotZ = dst.rotZ * p;
+              sync3D();
+            },
+            function () {
+              startPour({
+                kind: "tubeToCyl",
+                tube: t,
+                done: function () {
+                  openReader(t, startVol);
+                },
+              });
+            }
+          );
+        }
+
+        function homeTube(t, after) {
+          var x0 = t.x,
+            y0 = t.y,
+            z0 = t.z,
+            r0 = t.rotZ || 0;
+          tween(
+            460,
+            function (p) {
+              var lift = Math.sin(p * Math.PI) * 1.2;
+              t.x = x0 + (t.rx - x0) * p;
+              t.y = y0 + (0.28 - y0) * p + lift;
+              t.z = z0 + (t.rz - z0) * p;
+              t.rotZ = r0 * (1 - p);
+              sync3D();
+            },
+            function () {
+              t.x = t.rx;
+              t.y = 0.28;
+              t.z = t.rz;
+              t.rotZ = 0;
+              tubeMeshes[t.id].clamp.visible = false;
+              sync3D();
+              if (after) after();
+            }
+          );
+        }
+
+        function returnTubeToBath(t) {
+          S.carried = null;
+          S.busy = true;
+          var slotIdx = t.slot >= 0 ? t.slot : t.id === 1 || t.id === 2 ? 0 : 1;
+          var dst = SLOTS_3D[t.bath][slotIdx];
+          var x0 = t.x,
+            y0 = t.y,
+            z0 = t.z;
+          tween(
+            360,
+            function (p) {
+              t.x = x0 + (dst.x - x0) * p;
+              t.y = y0 + (dst.y - y0) * p;
+              t.z = z0 + (dst.z - z0) * p;
+              sync3D();
+            },
+            function () {
+              t.x = dst.x;
+              t.y = dst.y;
+              t.z = dst.z;
+              tubeMeshes[t.id].clamp.visible = false;
+              sync3D();
+              S.busy = false;
+              refresh();
+            }
+          );
+        }
+
+        /* ══ UI & Phases ══ */
+        var RAIL = { 0: 0, 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 4, 7: 4, 8: 5 };
+        function railSync() {
+          var a = RAIL[S.phase];
+          $("plabel").textContent =
+            MODE === "free"
+              ? "وضع حرّ · بلا توجيه"
+              : a === 0
+                ? "التحضير"
+                : a >= 5
+                  ? "النتائج"
+                  : "الخطوة " + a + " من 4";
+          for (var i = 1; i <= 4; i++) {
+            var n = $("s" + i),
+              done = i < a;
+            n.setAttribute("data-on", i === a ? "1" : "0");
+            n.setAttribute("data-done", done ? "1" : "0");
+            n.querySelector(".no span").textContent = done ? "✓" : String(i);
+          }
+        }
+
+        function setPrompt(html, mainLabel, mainFn, altLabel, altFn) {
+          $("ptext").innerHTML = MSG ? "⚠ " + MSG : html;
+          var b = $("pbtn"),
+            a = $("alt");
+          if (mainLabel) {
+            b.hidden = false;
+            b.textContent = mainLabel;
+            b.onclick = mainFn;
+          } else {
+            b.hidden = true;
+            b.onclick = null;
+          }
+          if (altLabel) {
+            a.hidden = false;
+            a.textContent = altLabel;
+            a.onclick = altFn;
+          } else {
+            a.hidden = true;
+            a.onclick = null;
+          }
+        }
+
+        function emptyCylinder() {
+          S.cylVol = 0;
+          S.cylLiquid = null;
+          sync3D();
+          refresh();
+        }
+
+        function refresh() {
+          railSync();
+          updateReadout();
+          if (S.busy) {
+            $("pbtn").hidden = true;
+            $("alt").hidden = true;
+            return;
+          }
+          if (MODE === "free") {
+            freeRefresh();
+            return;
+          }
+          var p = S.phase;
+          if (p === 0) {
+            setPrompt(
+              "أُحضِّر المواد والأدوات على الطاولة، ثمّ أبدأ.",
+              "أبدأ التجربة",
+              function () {
+                S.phase = 1;
+                refresh();
+              }
+            );
+          } else if (p === 1) {
+            var t = byId(FILL_ORDER[S.fillIdx]);
+            if (!t) {
+              S.phase = 2;
+              refresh();
+              return;
+            }
+            var off = Math.abs(S.cylVol - START);
+            if (S.pour) {
+              setPrompt(
+                "أُراقب التدرُّج على المخبار… أرفع الزجاجة عندما يصل السائل إلى خطّ <b class='num' dir='ltr'>10 mL</b>.",
+                null,
+                null,
+                "أتوقّف",
+                function () {
+                  releaseBottle(bottleFor(t.liquid));
+                }
+              );
+            } else if (S.cylVol > START + TOL) {
+              setPrompt(
+                "تجاوزتُ الخطّ، والقياس غير مقبول. أُفرغ المخبار وأُعيد القياس.",
+                null,
+                null,
+                "أُفرغ المخبار",
+                emptyCylinder
+              );
+            } else if (off <= TOL) {
+              setPrompt(
+                "قياس مضبوط. اسحب المخبار فوق أنبوب الاختبار رقم <b class='num' dir='ltr'>" +
+                  t.id +
+                  "</b> ليبدأ السكب فيه.",
+                null,
+                null,
+                "أُفرغ المخبار",
+                emptyCylinder
+              );
+            } else if (S.cylVol > 0.05) {
+              setPrompt(
+                "ما زال ناقصًا. أُتابع الصبّ من زجاجة <b>" +
+                  NAME[t.liquid] +
+                  "</b> حتى خطّ <b class='num' dir='ltr'>10 mL</b>.",
+                null,
+                null,
+                "أُفرغ المخبار",
+                emptyCylinder
+              );
+            } else {
+              setPrompt(
+                "اسحب زجاجة <b>" +
+                  NAME[t.liquid] +
+                  "</b> فوق المخبار المدرَّج المجاور لها — وأوقف الصبّ عند <b class='num' dir='ltr'>10 mL</b>."
+              );
+            }
+          } else if (p === 2 || p === 5) {
+            var bath = p === 2 ? "cold" : "hot",
+              temp = p === 2 ? "15 °C" : "40 °C";
+            var remTubes = unplacedFor(bath);
+            if (!remTubes.length) {
+              S.phase = p === 2 ? 3 : 6;
+              refresh();
+              startWait(bath);
+              return;
+            }
+            var rest = remTubes
+              .map(function (x) {
+                return x.id;
+              })
+              .join(" و");
+            setPrompt(
+              "انقر أو اسحب الأنبوب رقم <b class='num' dir='ltr'>" +
+                rest +
+                "</b> إلى الكأس عند <span class='num' dir='ltr'>" +
+                temp +
+                "</span>."
+            );
+          } else if (p === 3 || p === 6) {
+            setPrompt(
+              "الأنبوبان داخل الحمّام المائي. أنتظر <span class='num' dir='ltr'>5 min</span> وأُراقب مستوى السائل.",
+              null,
+              null,
+              "تخطّي الانتظار",
+              function () {
+                if (S.skip) S.skip();
+              }
+            );
+          } else if (p === 4 || p === 7) {
+            var remMeas = unmeasuredFor(p === 4 ? "cold" : "hot");
+            if (!remMeas.length) {
+              S.phase = p === 4 ? 5 : 8;
+              refresh();
+              return;
+            }
+            var restM = remMeas
+              .map(function (x) {
+                return x.id;
+              })
+              .join(" و");
+            setPrompt(
+              "انقر أو اسحب الأنبوب رقم <b class='num' dir='ltr'>" +
+                restM +
+                "</b> إلى المخبار المدرَّج لأُفرغه وأقرأ المتبقّي."
+            );
+          } else if (p === 8) {
+            setPrompt(
+              "اكتملت التجربة. أُقارن النتائج في الجدول والرسم أدناه، أو أُعيد قراءة ملخص الاستنتاج.",
+              "عرض ملخص التجربة",
+              openSummaryModal
+            );
+            writeConclusion();
+            $("pinnedSummaryBtn").hidden = false;
+            if (!summaryShownOnce) {
+              summaryShownOnce = true;
+              openSummaryModal();
+            }
+          }
+        }
+
+        /* ══ Wait & Evaporation ══ */
+        function setClock(txt) {
+          $("clock").textContent = txt;
+        }
+        function startWait(bath) {
+          var myTok = ++WAIT_TOKEN;
+          var pool = TUBES.filter(function (t) {
+            return t.bath === bath;
+          });
+          pool.forEach(function (t) {
+            var s = lossAt(t.liquid, BATH[bath].cur);
+            t.loss =
+              Math.round(
+                clamp(s[0] + (Math.random() * 2 - 1) * s[1], 0.05, 9.4) * 10
+              ) / 10;
+            t.temp = Math.round(BATH[bath].cur);
+            t.active = true;
+            if (t.liquid === "ether" && BATH[bath].cur >= BOIL_ETHER)
+              t.boiling = true;
+          });
+          var t0 = performance.now(),
+            done = false,
+            raf = null;
+          function frame(now) {
+            if (done || myTok !== WAIT_TOKEN) return;
+            var q = clamp((now - t0) / WAIT_MS, 0, 1),
+              secs = Math.round(q * 300);
+            setClock(
+              Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2)
+            );
+            pool.forEach(function (t) {
+              t.vol = START - t.loss * q;
+            });
+            sync3D();
+            if (q < 1) raf = requestAnimationFrame(frame);
+            else finish();
+          }
+          function finish() {
+            if (done || myTok !== WAIT_TOKEN) return;
+            done = true;
+            if (raf) cancelAnimationFrame(raf);
+            pool.forEach(function (t) {
+              t.vol = START - t.loss;
+              t.evapd = true;
+              t.active = false;
+              t.boiling = false;
+            });
+            sync3D();
+            $("readout").hidden = true;
+            S.phase = bath === "cold" ? 4 : 7;
+            S.skip = null;
+            refresh();
+          }
+          S.skip = finish;
+          raf = requestAnimationFrame(frame);
+        }
+
+        /* ══ Reader Modal ══ */
+        var pending = null,
+          pendVal = 0;
+        function tempText(b) {
+          return b === "cold" ? "15 °C" : b === "hot" ? "40 °C" : "";
+        }
+        function openReader(t, value) {
+          pending = t;
+          pendVal = value;
+          var col = COLOR_HEX[t.liquid];
+          var bathTxt = t.meas ? t.meas.bath : t.bath;
+          $("rdTag").innerHTML =
+            "أنبوب <span dir='ltr'>" +
+            t.id +
+            "</span> · " +
+            NAME[t.liquid] +
+            (bathTxt
+              ? " · <span dir='ltr'>" + tempText(bathTxt) + "</span>"
+              : "");
+          $("rdTag").style.background = col;
+          $("rdVal").textContent = fmt(value) + " mL";
+          $("rdVal").style.color = col;
+          drawReader(value, col);
+          $("scrim").setAttribute("data-open", "1");
+          $("rdOk").focus();
+        }
+        function drawReader(value, col) {
+          var svg = $("rdSvg");
+          while (svg.firstChild) svg.removeChild(svg.firstChild);
+          var SVGNS = "http://www.w3.org/2000/svg";
+          function el(tag, a) {
+            var n = document.createElementNS(SVGNS, tag);
+            for (var k in a) n.setAttribute(k, a[k]);
+            return n;
+          }
+          var SPAN = 1.4,
+            PX = 214,
+            TOPV = clamp(value + SPAN / 2, SPAN, 10);
+          var y = function (v) {
+            return 26 + (TOPV - v) * PX;
+          };
+          var L = 62,
+            R = 150,
+            yt = y(value);
+          svg.appendChild(
+            el("rect", {
+              x: L,
+              y: 10,
+              width: R - L,
+              height: 340,
+              fill: "#F2F6F8",
+            })
+          );
+          svg.appendChild(
+            el("path", {
+              d:
+                "M" +
+                L +
+                "," +
+                (yt - 6) +
+                " Q" +
+                (L + R) / 2 +
+                "," +
+                (yt + 9) +
+                " " +
+                R +
+                "," +
+                (yt - 6) +
+                " L" +
+                R +
+                ",350 L" +
+                L +
+                ",350 Z",
+              fill: col,
+              opacity: ".38",
+            })
+          );
+          svg.appendChild(
+            el("path", {
+              d:
+                "M" +
+                L +
+                "," +
+                (yt - 6) +
+                " Q" +
+                (L + R) / 2 +
+                "," +
+                (yt + 9) +
+                " " +
+                R +
+                "," +
+                (yt - 6),
+              fill: "none",
+              stroke: col,
+              "stroke-width": 2.4,
+            })
+          );
+          var lo = Math.floor((TOPV - SPAN) * 10) / 10,
+            hi = Math.ceil(TOPV * 10) / 10;
+          for (var v = lo; v <= hi + 0.001; v += 0.1) {
+            var vv = Math.round(v * 10) / 10,
+              yy = y(vv);
+            if (yy < 12 || yy > 348) continue;
+            var major = Math.round(vv * 10) % 5 === 0;
+            svg.appendChild(
+              el("line", {
+                x1: L,
+                y1: yy,
+                x2: L + (major ? 26 : 15),
+                y2: yy,
+                stroke: "#5C7482",
+                "stroke-width": major ? 1.5 : 1,
+              })
+            );
+            if (major) {
+              var tx = el("text", {
+                x: L - 7,
+                y: yy + 4,
+                direction: "ltr",
+                "font-family": "IBM Plex Mono,monospace",
+                "font-size": 11,
+                fill: "#4E626E",
+                "text-anchor": "end",
+              });
+              tx.textContent = fmt(vv);
+              svg.appendChild(tx);
+            }
+          }
+          svg.appendChild(
+            el("rect", {
+              x: L,
+              y: 10,
+              width: R - L,
+              height: 340,
+              fill: "none",
+              stroke: "#8FA8B5",
+              "stroke-width": 2.4,
+            })
+          );
+          svg.appendChild(
+            el("line", {
+              x1: 62,
+              y1: yt,
+              x2: 216,
+              y2: yt,
+              stroke: "#B4472B",
+              "stroke-width": 1.6,
+              "stroke-dasharray": "6 4",
+            })
+          );
+        }
+
+        $("rdOk").onclick = function () {
+          var t = pending;
+          pending = null;
+          $("scrim").setAttribute("data-open", "0");
+          if (!t) return;
+          if (MODE === "free") freeRecord(t);
+          else {
+            t.result = Math.round((START - t.loss) * 10) / 10;
+            t.measured = true;
+            COMBO[t.liquid + ":" + t.bath] =
+              Math.round((START - t.result) * 10) / 10;
+          }
+          renderTable();
+          renderChart();
+          if (MODE === "free") updateConclusion();
+          var v0 = S.cylVol;
+          tween(
+            550,
+            function (p) {
+              S.cylVol = v0 * (1 - p);
+              sync3D();
+            },
+            function () {
+              S.cylVol = 0;
+              S.cylLiquid = null;
+              sync3D();
+              homeTube(t, function () {
+                S.busy = false;
+                refresh();
+              });
+            }
+          );
+        };
+
+        /* ══ Table, Chart & Conclusion ══ */
+        function fmtTime(ms) {
+          var secs = Math.round(clamp(ms / WAIT_MS, 0, 1) * 300);
+          return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
+        }
+        function rowHtml(id, liquid, tempTxt, v0, rem, time) {
+          var temp = tempTxt
+            ? "<span class='num' dir='ltr'>" +
+              tempTxt +
+              "</span>" +
+              (time ? " <small class='tm num'>" + time + "</small>" : "")
+            : "<span class='pending'>—</span>";
+          var remH =
+            rem === null
+              ? "<span class='pending'>—</span>"
+              : "<span class='num' dir='ltr'>" + fmt(rem) + " mL</span>";
+          var evH =
+            rem === null
+              ? "<span class='pending'>—</span>"
+              : "<span class='num' dir='ltr'>" + fmt(v0 - rem) + " mL</span>";
+          return (
+            "<tr><td class='n'><span class='num' dir='ltr'>" +
+            id +
+            "</span></td>" +
+            "<td><span class='chip'><i style='background:" +
+            COLOR_HEX[liquid] +
+            "'></i>" +
+            NAME[liquid] +
+            "</span></td>" +
+            "<td class='n'>" +
+            temp +
+            "</td>" +
+            "<td class='n'><span class='num' dir='ltr'>" +
+            fmt(v0) +
+            " mL</span></td>" +
+            "<td>" +
+            remH +
+            "</td><td>" +
+            evH +
+            "</td></tr>"
+          );
+        }
+        function renderTable() {
+          var rows = "";
+          if (MODE === "free") {
+            if (!MEAS.length)
+              rows =
+                "<tr><td colspan='6' class='pending'>لا قياسات بعد — أُخرج أنبوبًا من الحمّام وأسحبه فوق المخبار لأقرأ المتبقّي.</td></tr>";
+            MEAS.forEach(function (m) {
+              rows += rowHtml(
+                m.id,
+                m.liquid,
+                m.tempTxt,
+                m.v0,
+                m.rem,
+                m.inBath ? m.time : null
+              );
+            });
+          } else {
+            TUBES.forEach(function (t) {
+              rows += rowHtml(
+                t.id,
+                t.liq0,
+                t.measured && t.temp !== undefined
+                  ? t.temp + " °C"
+                  : tempText(t.bath0),
+                START,
+                t.measured ? t.result : null,
+                null
+              );
+            });
+          }
+          $("tbody").innerHTML = rows;
+        }
+        var COMBO_KEYS = [
+          "ethanol:cold",
+          "ethanol:hot",
+          "ether:cold",
+          "ether:hot",
+        ];
+        function renderChart() {
+          COMBO_KEYS.forEach(function (k, i) {
+            var bar = $("bar" + (i + 1)),
+              lab = $("v" + (i + 1)),
+              v = COMBO[k];
+            if (v !== undefined) {
+              bar.style.width = clamp((v / 6) * 100, 0, 100) + "%";
+              lab.innerHTML =
+                "<span class='num' dir='ltr'>" + fmt(v) + "</span>";
+            } else {
+              bar.style.width = "0%";
+              lab.textContent = "—";
+            }
+          });
+        }
+        function cv(l, b) {
+          var v = COMBO[l + ":" + b];
+          return v === undefined ? null : v;
+        }
+        function B(v) {
+          return "<b class='num' dir='ltr'>" + fmt(v) + " mL</b>";
+        }
+        function T(b) {
+          return "<span class='num' dir='ltr'>" + tempText(b) + "</span>";
+        }
+        function writeConclusion() {
+          var p1 = [],
+            p2 = [],
+            liqOk = true,
+            tempOk = true;
+          ["cold", "hot"].forEach(function (b) {
+            var a = cv("ether", b),
+              c = cv("ethanol", b);
+            if (a !== null && c !== null) {
+              p1.push(
+                "عند " +
+                  T(b) +
+                  " تبخّر من ثنائي إيثيل الإيثر " +
+                  B(a) +
+                  " مقابل " +
+                  B(c) +
+                  " من الإيثانول"
+              );
+              if (!(a > c)) liqOk = false;
+            }
+          });
+          ["ethanol", "ether"].forEach(function (l) {
+            var c = cv(l, "cold"),
+              h = cv(l, "hot");
+            if (c !== null && h !== null) {
+              p2.push(
+                "تبخّر من " +
+                  NAME[l] +
+                  " " +
+                  B(c) +
+                  " عند " +
+                  T("cold") +
+                  " و" +
+                  B(h) +
+                  " عند " +
+                  T("hot")
+              );
+              if (!(h > c)) tempOk = false;
+            }
+          });
+          $("fd1").hidden = !p1.length;
+          $("fd2").hidden = !p2.length;
+          $("fd3").hidden = cv("ether", "hot") === null;
+          if (p1.length)
+            $("f1").innerHTML =
+              p1.join("، و") +
+              ". " +
+              (liqOk
+                ? "أي أنّ ثنائي إيثيل الإيثر أسرع تبخّرًا من الإيثانول عند درجة الحرارة نفسها."
+                : "أُقارن القيمتين عند كل درجة حرارة.");
+          if (p2.length)
+            $("f2").innerHTML =
+              p2.join("، ومن ") +
+              ". " +
+              (tempOk
+                ? "فلكلّ سائل، زادت كمية المتبخّر برفع درجة الحرارة."
+                : "أُقارن القيمتين لكل سائل.");
+          return Boolean(p1.length || p2.length || cv("ether", "hot") !== null);
+        }
+        function updateConclusion() {
+          var any = writeConclusion();
+          if (any) {
+            $("pinnedSummaryBtn").hidden = false;
+            if (!summaryShownOnce && Object.keys(COMBO).length >= 4) {
+              summaryShownOnce = true;
+              openSummaryModal();
+            }
+          }
+        }
+
+        /* ══ Free Mode ══ */
+        function freeMsg(txt) {
+          MSG = txt;
+          if (msgTimer) clearTimeout(msgTimer);
+          msgTimer = setTimeout(function () {
+            MSG = null;
+            if (!S.busy) refresh();
+          }, 3600);
+          if (!S.busy) refresh();
+        }
+        function inBath(t) {
+          return t.where === "hot" || t.where === "cold";
+        }
+        function freeWaiting() {
+          return TUBES.some(function (t) {
+            return inBath(t) && t.active && t.elapsed < WAIT_MS;
+          });
+        }
+        function freeRefresh() {
+          var any = TUBES.some(inBath),
+            txt,
+            mainL = null,
+            mainF = null,
+            altL = null,
+            altF = null;
+          if (MSG) txt = "⚠ " + MSG;
+          else if (S.pour)
+            txt =
+              "أصبّ الآن… أوقف الصبّ عندما يصل السائل إلى الحجم الذي أريده.";
+          else if (S.cylVol > 0.05 && S.cylLiquid)
+            txt =
+              "في المخبار <b class='num' dir='ltr'>" +
+              fmt(S.cylVol) +
+              " mL</b> من " +
+              NAME[S.cylLiquid] +
+              ". اسحبه فوق أنبوب فارغ، أو أنبوب فيه السائل نفسه ليبدأ السكب.";
+          else if (any)
+            txt =
+              "الأنابيب في الحمّام المائي. أُخرج أيّ أنبوب متى شئت وأسحبه فوق المخبار لأقرأ المتبقّي.";
+          else
+            txt =
+              "أُجري التجربة بالترتيب الذي أراه مناسبًا: أصبّ السائل في المخبار المجاور، أنقله إلى أنبوب، ثمّ أضع الأنبوب في أحد الكأسين.";
+          if (S.pour) {
+            var pb = bottleFor(S.pour.liquid);
+            altL = "أتوقّف";
+            altF = function () {
+              releaseBottle(pb);
+            };
+          } else {
+            if (S.cylVol > 0.05) {
+              mainL = "أُفرغ المخبار";
+              mainF = emptyCylinder;
+            }
+            if (freeWaiting()) {
+              altL = "تخطّي الانتظار";
+              altF = skipFree;
+            }
+          }
+          setPrompt(txt, mainL, mainF, altL, altF);
+        }
+        function skipFree() {
+          TUBES.forEach(function (t) {
+            if (inBath(t) && t.active && t.elapsed < WAIT_MS) {
+              var rest = WAIT_MS - t.elapsed,
+                T = BATH[t.where].cur;
+              t.vol = Math.max(
+                t.v0 * 0.04,
+                t.vol -
+                  ((lossAt(t.liquid, T)[0] * t.k * (t.v0 / START)) / WAIT_MS) *
+                    rest
+              );
+              t.tsum += T * rest;
+              t.tmin = Math.min(t.tmin, T);
+              t.tmax = Math.max(t.tmax, T);
+              t.elapsed = WAIT_MS;
+              t.active = false;
+              t.boiling = false;
+            }
+          });
+          sync3D();
+          refresh();
+        }
+        function freeFillWhy(t) {
+          if (t.where !== "rack") return "الأنبوب داخل الحمّام — أُخرجه أولًا.";
+          if (t.vol >= 0.05 && t.liquid !== S.cylLiquid)
+            return "لا يمكن خلط سائلين مختلفين في أنبوب واحد.";
+          if (t.vol + S.cylVol > TUBE_MAX)
+            return "الأنبوب لا يتّسع لهذا الحجم.";
+          return null;
+        }
+        function freeCanFill(t) {
+          return S.cylVol > 0.05 && !freeFillWhy(t);
+        }
+        function freeSlot(b) {
+          for (var i = 0; i < 2; i++) {
+            var used = TUBES.some(function (u) {
+              return u.where === b && u.slot === i;
+            });
+            if (!used) return i;
+          }
+          return -1;
+        }
+        function freeDropCyl3D(tap) {
+          var near = null,
+            tgt = null,
+            why = null;
+          TUBES.forEach(function (t) {
+            if (
+              t.where === "rack" &&
+              isNearTarget3D(
+                { x: S.cyl.x, y: 1.5, z: S.cyl.z },
+                { x: t.rx, y: 1.4, z: t.rz },
+                0.95,
+                1.6,
+                65
+              )
+            ) {
+              near = t;
+            }
+          });
+          if (near) {
+            why = freeFillWhy(near);
+            if (!why) tgt = near;
+          } else if (tap) {
+            TUBES.forEach(function (t) {
+              if (!tgt && freeCanFill(t)) tgt = t;
+            });
+            if (!tgt) why = "لا يوجد أنبوب يستقبل هذا السائل.";
+          }
+          if (tgt) {
+            commitCylToTube(tgt);
+            return;
+          }
+          if (why) freeMsg(why);
+          S.carried = null;
+          S.busy = true;
+          homeCyl(function () {
+            S.busy = false;
+            refresh();
+          });
+        }
+        function freeBack(t) {
+          S.busy = true;
+          var dst = inBath(t) ? SLOTS_3D[t.where][t.slot] : { x: t.rx, y: 0.28, z: t.rz };
+          var x0 = t.x,
+            y0 = t.y,
+            z0 = t.z;
+          tween(
+            380,
+            function (p) {
+              t.x = x0 + (dst.x - x0) * p;
+              t.y = y0 + (dst.y - y0) * p;
+              t.z = z0 + (dst.z - z0) * p;
+              sync3D();
+            },
+            function () {
+              t.x = dst.x;
+              t.y = dst.y;
+              t.z = dst.z;
+              tubeMeshes[t.id].clamp.visible = false;
+              sync3D();
+              S.busy = false;
+              refresh();
+            }
+          );
+        }
+        function freeToBath(t, b, s) {
+          S.busy = true;
+          var pos = SLOTS_3D[b][s],
+            x0 = t.x,
+            y0 = t.y,
+            z0 = t.z;
+          t.where = "moving";
+          t.slot = -1;
+          tween(
+            480,
+            function (p) {
+              var lift = Math.sin(p * Math.PI) * 1.4;
+              t.x = x0 + (pos.x - x0) * p;
+              t.y = y0 + (pos.y - y0) * p + lift;
+              t.z = z0 + (pos.z - z0) * p;
+              sync3D();
+            },
+            function () {
+              t.x = pos.x;
+              t.y = pos.y;
+              t.z = pos.z;
+              t.where = b;
+              t.slot = s;
+              startBath(t, b);
+              tubeMeshes[t.id].clamp.visible = false;
+              sync3D();
+              S.busy = false;
+              refresh();
+            }
+          );
+        }
+        function startBath(t, b) {
+          var T = BATH[b].cur;
+          t.bath = b;
+          t.v0 = t.vol;
+          t.elapsed = 0;
+          t.tsum = 0;
+          t.tmin = T;
+          t.tmax = T;
+          t.boiling = false;
+          t.active = !!(t.liquid && t.vol > 0.05);
+          t.k = 1;
+          if (t.active) {
+            var s = lossAt(t.liquid, T);
+            t.k = (s[0] + (Math.random() * 2 - 1) * s[1]) / s[0];
+          }
+        }
+        function freeDropTube3D(t) {
+          t.carry = false;
+          S.carried = null;
+          var nearCyl =
+            isNearTarget3D(
+              { x: t.x, y: t.y + 0.8, z: t.z },
+              { x: S.cyl.x, y: 1.4, z: S.cyl.z },
+              1.3,
+              2.0,
+              80
+            ) && t.vol > 0.05;
+          if (nearCyl) {
+            if (S.cylVol > 0.05) {
+              freeMsg("المخبار غير فارغ — أُفرغه أولًا.");
+              freeBack(t);
+              return;
+            }
+            freeMeasure(t);
+            return;
+          }
+          var b = detectHoveredBath({ x: t.x, y: t.y + 0.8, z: t.z });
+          if (b) {
+            if (t.where === b) {
+              freeBack(t);
+              return;
+            }
+            var s = freeSlot(b);
+            if (s < 0) {
+              freeMsg("الكأس ممتلئة — تتّسع لأنبوبين فقط.");
+              freeBack(t);
+              return;
+            }
+            freeToBath(t, b, s);
+            return;
+          }
+          if (t.x > -0.2 && t.x < 2.7 && t.where !== "rack") {
+            t.where = "rack";
+            t.slot = -1;
+            t.active = false;
+            t.boiling = false;
+            S.busy = true;
+            homeTube(t, function () {
+              S.busy = false;
+              refresh();
+            });
+            return;
+          }
+          freeBack(t);
+        }
+        function freeMeasure(t) {
+          var heated = t.elapsed > 0 && !!t.bath;
+          t.meas = {
+            bath: t.bath,
+            q: t.elapsed / WAIT_MS,
+            v0: heated ? t.v0 : t.vol,
+            inBath: heated,
+            temp: heated && t.elapsed > 0 ? t.tsum / t.elapsed : null,
+            tmin: t.tmin,
+            tmax: t.tmax,
+          };
+          t.where = "rack";
+          t.slot = -1;
+          t.active = false;
+          t.boiling = false;
+          commitTubeToCyl(t);
+        }
+        function freeRecord(t) {
+          var m = t.meas || { bath: null, q: 0, v0: pendVal, inBath: false };
+          var rem = Math.round(pendVal * 10) / 10,
+            v0 = Math.round(m.v0 * 10) / 10;
+          MEAS.push({
+            id: t.id,
+            liquid: t.liquid,
+            tempTxt:
+              m.inBath && m.temp !== null ? Math.round(m.temp) + " °C" : null,
+            v0: v0,
+            rem: rem,
+            inBath: m.inBath,
+            time: fmtTime(m.q * WAIT_MS),
+          });
+          if (
+            m.inBath &&
+            m.bath &&
+            m.q >= 0.99 &&
+            v0 >= 9.5 &&
+            v0 <= 10.5 &&
+            Math.abs(m.tmin - BATH[m.bath].std) <= BATH[m.bath].tol * 1.5 &&
+            Math.abs(m.tmax - BATH[m.bath].std) <= BATH[m.bath].tol * 1.5
+          )
+            COMBO[t.liquid + ":" + m.bath] = Math.round((v0 - rem) * 10) / 10;
+          t.liquid = null;
+          t.vol = 0;
+          t.v0 = 0;
+          t.active = false;
+          t.elapsed = 0;
+          t.bath = null;
+          t.meas = null;
+          sync3D();
+        }
+        function freeLoop(token) {
+          var last = performance.now(),
+            clockTxt = "";
+          function tick(now) {
+            if (token !== FREE_TOKEN) return;
+            var dt = Math.min(now - last, 100);
+            last = now;
+            var maxE = -1,
+              finished = false;
+            TUBES.forEach(function (t) {
+              if (!inBath(t)) return;
+              maxE = Math.max(maxE, t.elapsed);
+              if (t.carry || !t.active || t.elapsed >= WAIT_MS) return;
+              var T = BATH[t.where].cur,
+                step = Math.min(dt, WAIT_MS - t.elapsed);
+              t.elapsed += step;
+              t.tsum += T * step;
+              t.tmin = Math.min(t.tmin, T);
+              t.tmax = Math.max(t.tmax, T);
+              t.vol = Math.max(
+                t.v0 * 0.04,
+                t.vol -
+                  ((lossAt(t.liquid, T)[0] * t.k * (t.v0 / START)) / WAIT_MS) *
+                    step
+              );
+              t.boiling = t.liquid === "ether" && T >= BOIL_ETHER;
+              sync3D();
+              if (t.elapsed >= WAIT_MS) {
+                t.active = false;
+                t.boiling = false;
+                finished = true;
+              }
+            });
+            var txt = maxE < 0 ? "0:00" : fmtTime(maxE);
+            if (txt !== clockTxt) {
+              clockTxt = txt;
+              setClock(txt);
+            }
+            if (finished && !S.busy) refresh();
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+
+        /* ══ Temperature, Ice & Thermometers ══ */
+        var BATH = {
+          hot: { set: 40, cur: 40, min: 20, max: 60, std: 40, tol: 1, rate: 3 },
+          cold: { set: 15, cur: 15, min: 5, max: 25, std: 15, tol: 2, rate: 2 },
+        };
+        var ICE = [],
+          ICE_MAX = 6,
+          MELT_S = 120;
+        function iceN() {
+          var n = 0;
+          ICE.forEach(function (c) {
+            n += 1 - c.melt;
+          });
+          return n;
+        }
+        function coldTarget() {
+          return clamp(Math.round((25 - 3.3333 * iceN()) * 10) / 10, 5, 25);
+        }
+        function resetIce() {
+          ICE = [];
+          for (var i = 0; i < 3; i++) ICE.push({ slot: i, melt: 0 });
+          iceSync();
+        }
+        function iceSync() {
+          $("hudIceVal").textContent = "×" + ICE.length;
+          BATH.cold.set = coldTarget();
+          for (var i = 0; i < 6; i++) {
+            iceMeshes[i].visible = false;
+          }
+          ICE.forEach(function (c) {
+            var m = iceMeshes[c.slot];
+            m.visible = true;
+            var sc = 0.5 + 0.5 * (1 - c.melt);
+            m.scale.set(sc, sc, sc);
+          });
+        }
+        function addIce() {
+          if (ICE.length >= ICE_MAX) return;
+          var used = {};
+          ICE.forEach(function (c) {
+            used[c.slot] = 1;
+          });
+          var slot = 0;
+          while (used[slot]) slot++;
+          ICE.push({ slot: slot, melt: 0 });
+          iceSync();
+        }
+        function removeIceLast() {
+          if (!ICE.length) return;
+          ICE.pop();
+          iceSync();
+        }
+
+        $("hotMinus").onclick = function () {
+          BATH.hot.set = clamp(BATH.hot.set - 5, 20, 60);
+          $("hudHotVal").textContent = BATH.hot.set + "°C";
+        };
+        $("hotPlus").onclick = function () {
+          BATH.hot.set = clamp(BATH.hot.set + 5, 20, 60);
+          $("hudHotVal").textContent = BATH.hot.set + "°C";
+        };
+        $("icePlus").onclick = addIce;
+        $("iceMinus").onclick = removeIceLast;
+
+        function drawTherm3D(b) {
+          var o = BATH[b],
+            r = Math.round(o.cur);
+          $(b === "hot" ? "chipHot" : "chipCold").textContent = r;
+          if (b === "hot") {
+            $("hudHotVal").textContent = o.set + "°C";
+            hotDispObj.ctx.fillStyle = "#180806";
+            hotDispObj.ctx.fillRect(0, 0, 256, 96);
+            hotDispObj.ctx.fillStyle = "#ff4a30";
+            hotDispObj.ctx.font = "bold 52px monospace";
+            hotDispObj.ctx.fillText(r + " °C", 128, 48);
+            hotDispObj.tex.needsUpdate = true;
+            var hLen = clamp((o.cur / 60) * 1.6, 0.2, 1.8);
+            hotMercury.scale.y = hLen / 1.2;
+            hotMercury.position.y = 0.15 + hLen / 2;
+          } else {
+            coldDispObj.ctx.fillStyle = "#081924";
+            coldDispObj.ctx.fillRect(0, 0, 256, 96);
+            coldDispObj.ctx.fillStyle = "#7fd0ff";
+            coldDispObj.ctx.font = "bold 46px monospace";
+            coldDispObj.ctx.fillText(r + " °C", 128, 48);
+            coldDispObj.tex.needsUpdate = true;
+            var cLen = clamp((o.cur / 40) * 1.4, 0.2, 1.6);
+            coldMercury.scale.y = cLen / 0.6;
+            coldMercury.position.y = 0.15 + cLen / 2;
+          }
+        }
+
+        function thermLoop(token) {
+          var last = performance.now();
+          function tick(now) {
+            if (token !== THERM_TOKEN) return;
+            var dt = Math.min((now - last) / 1000, 0.1);
+            last = now;
+            var loaded = TUBES.some(function (t) {
+              return (
+                t.where === "cold" ||
+                (MODE === "guided" &&
+                  t.placed &&
+                  t.bath === "cold" &&
+                  !t.measured)
+              );
+            });
+            for (var i = ICE.length - 1; i >= 0; i--) {
+              if (loaded) ICE[i].melt += dt / MELT_S;
+              if (ICE[i].melt >= 1) ICE.splice(i, 1);
+            }
+            iceSync();
+            ["hot", "cold"].forEach(function (b) {
+              var o = BATH[b];
+              if (o.cur !== o.set) {
+                var d = o.set - o.cur,
+                  step = o.rate * dt;
+                o.cur =
+                  Math.abs(d) <= step ? o.set : o.cur + (d > 0 ? step : -step);
+              }
+              drawTherm3D(b);
+            });
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+
+        function lossAt(liq, T) {
+          var c = LOSS[liq].cold,
+            h = LOSS[liq].hot,
+            f = (T - 15) / 25;
+          return [
+            c[0] * Math.pow(h[0] / c[0], f),
+            c[1] + (h[1] - c[1]) * clamp(f, 0, 1),
+          ];
+        }
+        function bathReady(bath) {
+          var o = BATH[bath];
+          if (Math.abs(o.cur - o.std) <= o.tol) return true;
+          freeMsg(
+            bath === "hot"
+              ? "درجة الحمّام الآن " +
+                  Math.round(o.cur) +
+                  " °C. أضبط السخّان على " +
+                  o.std +
+                  " °C وأنتظر."
+              : "درجة الماء البارد الآن " +
+                  Math.round(o.cur) +
+                  " °C. أُضيف مكعبات ثلج حتى تقترب من " +
+                  o.std +
+                  " °C."
+          );
+          return false;
+        }
+
+        /* ══ Camera Presets & Responsive Resize ══ */
+        var activeCamKey = "default";
+        function applyCamPreset(key, instant) {
+          activeCamKey = key;
+          CAM_PRESETS = getResponsivePresets();
+          var pr = CAM_PRESETS[key] || CAM_PRESETS.default;
+          var p1 = new THREE.Vector3(...pr.pos);
+          var t1 = new THREE.Vector3(...pr.target);
+          if (instant) {
+            camera.position.copy(p1);
+            controls.target.copy(t1);
+            controls.update();
+            return;
+          }
+          var p0 = camera.position.clone();
+          var t0 = controls.target.clone();
+          tween(480, function (k) {
+            camera.position.lerpVectors(p0, p1, k);
+            controls.target.lerpVectors(t0, t1, k);
+            controls.update();
+          });
+        }
+
+        document.querySelectorAll(".cam-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            document
+              .querySelectorAll(".cam-btn")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            applyCamPreset(btn.getAttribute("data-cam"), false);
+          };
+        });
+
+        function handleViewportResize() {
+          var w = container.clientWidth,
+            h = container.clientHeight;
+          if (!w || !h) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          applyCamPreset(activeCamKey, true);
+        }
+        window.addEventListener("resize", handleViewportResize);
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(handleViewportResize).observe(container);
+        }
+
+        /* ══ 3D Animation Render Loop ══ */
+        function animate3D(now) {
+          requestAnimationFrame(animate3D);
+          controls.update();
+
+          var pulse = 0.45 + 0.45 * Math.sin(now * 0.006);
+          TUBES.forEach(function (t) {
+            tubeMeshes[t.id].halo.material.opacity = 0;
+          });
+          BOTTLES.forEach(function (b) {
+            bottleMeshes[b.key].halo.material.opacity = 0;
+          });
+          cylHalo.material.opacity = 0;
+
+          if (MODE === "guided") {
+            grabbable().forEach(function (it) {
+              if (it.kind === "bottle")
+                bottleMeshes[it.ref.key].halo.material.opacity = pulse;
+              else if (it.kind === "cyl") {
+                cylHalo.material.opacity = pulse;
+                var needTube = byId(FILL_ORDER[S.fillIdx]);
+                if (needTube)
+                  tubeMeshes[needTube.id].halo.material.opacity = pulse;
+              } else if (it.kind === "tube")
+                tubeMeshes[it.ref.id].halo.material.opacity = pulse;
+            });
+          }
+
+          particles.forEach(function (pt) {
+            if (pt.type === "steam") {
+              if (BATH.hot.cur > 28) {
+                pt.mesh.visible = true;
+                pt.phase = (pt.phase + 0.012) % 1;
+                pt.mesh.position.set(
+                  -3.5 + pt.ox,
+                  2.05 + pt.phase * 1.4,
+                  pt.oz
+                );
+                pt.mesh.material.opacity = (1 - pt.phase) * 0.35;
+              } else {
+                pt.mesh.visible = false;
+              }
+            } else {
+              var tb = byId(pt.tubeId);
+              if (tb && tb.boiling) {
+                pt.mesh.visible = true;
+                pt.phase = (pt.phase + 0.035) % 1;
+                var hMax = clamp((tb.vol / 12) * 2.1, 0.2, 2.0);
+                pt.mesh.position.set(
+                  tb.x + pt.ox * 0.14,
+                  tb.y + pt.phase * hMax,
+                  tb.z + pt.oz * 0.14
+                );
+                pt.mesh.material.opacity = 0.85;
+              } else {
+                pt.mesh.visible = false;
+              }
+            }
+          });
+
+          renderer.render(scene, camera);
+        }
+
+        /* ══ Mode Switching & Boot ══ */
+        function applyMode() {
+          document.body.classList.toggle("free", MODE === "free");
+          $("mG").setAttribute("aria-pressed", MODE === "guided" ? "true" : "false");
+          $("mF").setAttribute("aria-pressed", MODE === "free" ? "true" : "false");
+        }
+        function setMode(m) {
+          if (m === MODE) return;
+          MODE = m;
+          try {
+            localStorage.setItem("evapMode", m);
+          } catch (e) {}
+          boot();
+        }
+        $("mG").onclick = function () {
+          setMode("guided");
+        };
+        $("mF").onclick = function () {
+          setMode("free");
+        };
+        $("reset").onclick = function () {
+          boot();
+        };
+
+        function boot() {
+          stopPour();
+          DOWN = null;
+          pending = null;
+          FREE_TOKEN++;
+          WAIT_TOKEN++;
+          THERM_TOKEN++;
+          resetIce();
+          BATH.hot.set = BATH.hot.cur = 40;
+          BATH.cold.set = BATH.cold.cur = coldTarget();
+          drawTherm3D("hot");
+          drawTherm3D("cold");
+          thermLoop(THERM_TOKEN);
+          if (msgTimer) {
+            clearTimeout(msgTimer);
+            msgTimer = null;
+          }
+          applyMode();
+          freshState();
+          TUBES.forEach(function (t) {
+            tubeMeshes[t.id].clamp.visible = false;
+          });
+          sync3D();
+          $("summaryModal").setAttribute("data-open", "0");
+          $("pinnedSummaryBtn").hidden = true;
+          $("scrim").setAttribute("data-open", "0");
+          $("readout").hidden = true;
+          setClock("0:00");
+          renderTable();
+          renderChart();
+          refresh();
+          if (MODE === "free") freeLoop(FREE_TOKEN);
+        }
+
+        boot();
+        requestAnimationFrame(animate3D);
+      })();
+    </script>
+  </body>
+</html>
